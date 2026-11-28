@@ -78,6 +78,7 @@ export function useTimetableEntries({
 
   function reportSaveError(error, fallbackMessage) {
     console.error(fallbackMessage, error);
+    if (error?.handled) return; // already shown as a global toast
     setSaveError({
       message: error?.response?.data?.error || fallbackMessage,
       conflicts: error?.response?.data?.conflicts || [],
