@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Calendar, ClipboardList, Search } from "lucide-react";
 import api from "../../lib/api";
+import notify from "../../lib/notify";
 import DrawerHeader from "./subjectDetail/DrawerHeader";
 import ScheduleSection from "./subjectDetail/ScheduleSection";
 import HomeworkSection from "./subjectDetail/HomeworkSection";
@@ -219,6 +220,7 @@ export default function SubjectDetailDrawer({
       }));
     } catch (err) {
       console.error("Toggle homework status error:", err);
+      notify.fromError(err, "Couldn't update the task");
       setDetail((prev) => ({
         ...prev,
         homework: prev.homework.map((item) =>
@@ -254,6 +256,7 @@ export default function SubjectDetailDrawer({
         homework: [...prev.homework, data],
       }));
       setNewTitle("");
+      notify.success("Task added", { description: title });
     } catch (err) {
       console.error("Create homework error:", err);
       setAddError("Couldn't add that task.");
