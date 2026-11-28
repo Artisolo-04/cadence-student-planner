@@ -22,33 +22,88 @@
   }
 }
 
+/* ───────── Light theme: bright tinted glass ───────── */
 .cad-toast {
-  --toast-accent: var(--color-primary);
+  --toast-accent: #0f766e;
+  --toast-base: rgba(255, 255, 255, 0.93);
+  --toast-tint-a: 20%;
+  --toast-tint-b: 7%;
+  --toast-fg: #10201f;
+  --toast-muted: #4d6261;
+  --toast-chip: color-mix(in srgb, var(--toast-accent) 14%, transparent);
+  --toast-border: color-mix(in srgb, var(--toast-accent) 42%, #c9d8d7);
+  --toast-sheen: rgba(255, 255, 255, 0.9);
+  --toast-hover: rgba(16, 32, 31, 0.08);
+  --toast-action-bg: var(--toast-accent);
+  --toast-action-fg: #ffffff;
+  --toast-shadow:
+    0 18px 38px -12px rgba(12, 60, 58, 0.38),
+    0 3px 10px rgba(16, 32, 31, 0.14);
+
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 12px 14px 12px;
+  padding: 12px 12px 14px 18px;
   overflow: hidden;
   pointer-events: auto;
   touch-action: pan-y;
-  color: var(--color-text);
-  background: color-mix(in srgb, var(--color-surface) 84%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid var(--color-line-strong);
+  color: var(--toast-fg);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--toast-accent) var(--toast-tint-a), var(--toast-base)) 0%,
+    color-mix(in srgb, var(--toast-accent) var(--toast-tint-b), var(--toast-base)) 100%
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--toast-border);
   border-radius: 14px;
-  box-shadow:
-    0 12px 32px -10px color-mix(in srgb, var(--color-text) 35%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--toast-accent) 10%, transparent),
-    inset 0 1px 0 var(--color-fill-4);
+  box-shadow: var(--toast-shadow), inset 0 1px 0 var(--toast-sheen);
 }
 
-.cad-toast[data-type="success"] { --toast-accent: var(--color-success); }
-.cad-toast[data-type="error"]   { --toast-accent: var(--color-danger); }
-.cad-toast[data-type="warning"] { --toast-accent: var(--color-warning); }
+/* Muted accents for light backgrounds */
+.cad-toast[data-type="success"] { --toast-accent: #138a5b; }
+.cad-toast[data-type="error"]   { --toast-accent: #c4453b; }
+.cad-toast[data-type="warning"] { --toast-accent: #b8660b; }
 .cad-toast[data-type="info"],
-.cad-toast[data-type="loading"] { --toast-accent: var(--color-primary); }
+.cad-toast[data-type="loading"] { --toast-accent: #0f766e; }
+
+/* ───────── Dark theme: lighter, more opaque glass ───────── */
+.dark .cad-toast {
+  --toast-base: rgba(34, 82, 79, 0.95);
+  --toast-tint-a: 30%;
+  --toast-tint-b: 10%;
+  --toast-fg: #f1f8f7;
+  --toast-muted: rgba(241, 248, 247, 0.72);
+  --toast-chip: rgba(255, 255, 255, 0.14);
+  --toast-border: rgba(255, 255, 255, 0.26);
+  --toast-sheen: rgba(255, 255, 255, 0.3);
+  --toast-hover: rgba(255, 255, 255, 0.14);
+  --toast-action-bg: rgba(255, 255, 255, 0.18);
+  --toast-action-fg: #ffffff;
+  --toast-shadow:
+    0 20px 44px -10px rgba(0, 0, 0, 0.75),
+    0 3px 10px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.dark .cad-toast[data-type="success"] { --toast-accent: #6fd6a8; }
+.dark .cad-toast[data-type="error"]   { --toast-accent: #f29b92; }
+.dark .cad-toast[data-type="warning"] { --toast-accent: #f0c46f; }
+.dark .cad-toast[data-type="info"],
+.dark .cad-toast[data-type="loading"] { --toast-accent: #8dd3cc; }
+
+/* Accent stripe on the left edge */
+.cad-toast::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--toast-accent);
+}
 
 .cad-toast__icon {
   display: grid;
@@ -58,8 +113,7 @@
   height: 34px;
   border-radius: 10px;
   color: var(--toast-accent);
-  background: color-mix(in srgb, var(--toast-accent) 15%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--toast-accent) 28%, transparent);
+  background: var(--toast-chip);
 }
 
 .cad-toast__body { flex: 1; min-width: 0; }
@@ -76,24 +130,24 @@
   margin: 2px 0 0;
   font-size: 12px;
   line-height: 1.35;
-  color: var(--color-text-muted);
+  color: var(--toast-muted);
   overflow-wrap: anywhere;
 }
 
 .cad-toast__action {
   flex-shrink: 0;
-  padding: 5px 10px;
+  padding: 5px 12px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--toast-accent);
-  background: color-mix(in srgb, var(--toast-accent) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--toast-accent) 30%, transparent);
+  color: var(--toast-action-fg);
+  background: var(--toast-action-bg);
+  border: 1px solid transparent;
   border-radius: 8px;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: filter 0.15s ease;
 }
-.cad-toast__action:hover { background: color-mix(in srgb, var(--toast-accent) 22%, transparent); }
+.cad-toast__action:hover { filter: brightness(1.12); }
 
 .cad-toast__close {
   flex-shrink: 0;
@@ -101,18 +155,18 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  color: var(--color-text-muted);
+  color: var(--toast-muted);
   background: transparent;
   border: 0;
   border-radius: 6px;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.cad-toast__close:hover { color: var(--color-text); background: var(--color-fill-3); }
+.cad-toast__close:hover { color: var(--toast-fg); background: var(--toast-hover); }
 
 .cad-toast__action:focus-visible,
 .cad-toast__close:focus-visible {
-  outline: 2px solid var(--color-ring);
+  outline: 2px solid var(--toast-accent);
   outline-offset: 2px;
 }
 
@@ -123,7 +177,7 @@
   height: 3px;
   width: 100%;
   background: var(--toast-accent);
-  opacity: 0.75;
+  opacity: 0.7;
   transform-origin: left center;
   animation-name: cad-toast-progress;
   animation-timing-function: linear;
