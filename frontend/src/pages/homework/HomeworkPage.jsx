@@ -3,6 +3,7 @@ import { EMPTY_PREVIEW } from "../../lib/emptyPreview";
 import { useEffect, useRef, useState } from "react";
 import { ClipboardList, Plus } from "lucide-react";
 import api from "../../lib/api";
+import notify from "../../lib/notify";
 import Button from "../../components/ui/Button";
 import HomeworkList from "./HomeworkList";
 import HomeworkSkeleton from "./HomeworkSkeleton";
@@ -53,22 +54,75 @@ export default function HomeworkPage() {
   }
 
   async function handleFormSubmit(payload) {
-    if (editingHomework) {
+    const editing = Boolean(editingHomework);
+    if (editing) {
       await api.patch(`/homework/${editingHomework.id}`, payload);
     } else {
       await api.post("/homework", payload);
     }
     await loadAll();
+    notify.success(editing ? "Homework updated" : "Homework added");
+  }
+
+  // Re-creates a deleted item (new id; the server assigns its position)
+  async function restoreHomework(item) {
+    await api.post("/homework", {
+      subjectId: item.subject_id != null ? Number(item.subject_id) : null,
+      title: item.title,
+      notes: item.notes ?? "",
+      dueDate: String(item.due_date).slice(0, 10),
+      priority: item.priority,
+      status: item.status,
+    });
+    await loadAll();
   }
 
   async function handleDelete(id) {
-    await api.delete(`/homework/${id}`);
+    const item = homework.find((h) => h.id === id);
+    const title = item?.title && item.title.length > 48 ? item.title.slice(0, 48) + "…" : item?.title;
+    try {
+      await api.delete(`/homework/${id}`);
+      await loadAll();
+    } catch (err) {
+      notify.fromError(err, "Couldn't delete homework");
+      throw err;
+    }
+    if (!item) {
+      notify.success("Homework deleted");
+      return;
+    }
+    notify.undo(
+      "Homework deleted",
+      async () => {
+        try {
+          await restoreHomework(item);
+          notify.success("Homework restored", { description: title });
+        } catch (err) {
+          notify.fromError(err, "Couldn't restore homework");
+        }
+      },
+      { id: `hw-del-${id}`, description: title, duration: 7000 }
+    );
+  }
+
+  // Raw call, no toast: used by the Undo action so it can't chain more Undo toasts
+  async function applyStatus(id, status) {
+    await api.patch(`/homework/${id}/status`, { status });
     await loadAll();
   }
 
   async function handleStatusChange(id, status) {
-    await api.patch(`/homework/${id}/status`, { status });
-    await loadAll();
+    const prev = homework.find((h) => h.id === id)?.status;
+    try {
+      await applyStatus(id, status);
+    } catch (err) {
+      notify.fromError(err, "Couldn't update the status");
+      throw err;
+    }
+    if (!prev || prev === status) return;
+    notify.undo(status === "done" ? "Marked as done" : "Status updated", () => {
+      applyStatus(id, prev).catch((err) => notify.fromError(err, "Couldn't undo"));
+    }, { id: `hw-status-${id}` });
   }
 
   async function handleReorder(id, status, position) {
@@ -79,6 +133,7 @@ export default function HomeworkPage() {
       await api.patch(`/homework/${id}/position`, { status, position });
     } catch (err) {
       console.error("Reorder failed, reloading:", err);
+      notify.fromError(err, "Couldn't move the task");
       await loadAll();
     }
   }
