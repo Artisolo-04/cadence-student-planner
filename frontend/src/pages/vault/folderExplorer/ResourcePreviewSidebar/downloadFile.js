@@ -1,4 +1,5 @@
 import { resolveAssetUrl } from "./resolveAssetUrl";
+import notify from "../../../../lib/notify";
 
 export function isDownloadKind(meta) {
   if (!meta) return false;
@@ -23,5 +24,6 @@ export async function downloadFile(item) {
     URL.revokeObjectURL(blobUrl);
   } catch (err) {
     console.error("Download failed:", err);
+    notify.error("Couldn't download the file", { description: item.title });
   }
 }
