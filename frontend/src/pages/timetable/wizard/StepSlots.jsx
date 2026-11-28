@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Clock3, Plus, Sparkles, Trash2 } from "lucide-react";
 import api from "../../../lib/api";
+import notify from "../../../lib/notify";
 import Button from "../../../components/ui/Button";
 import { CustomScrollbar } from "../../../components/ui/CustomScrollbar";
 import ClearSlotsModal from "./ClearSlotsModal";
@@ -155,6 +156,7 @@ const StepSlots = forwardRef(function StepSlots(
 
       setSlots((current) => [...current, ...created]);
       setPresetModalOpen(false);
+      notify.success(created.length === 1 ? "1 slot generated" : `${created.length} slots generated`, { id: "slots" });
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong generating slots.");
     } finally {
@@ -178,6 +180,7 @@ const StepSlots = forwardRef(function StepSlots(
       });
 
       setSlots((current) => [...current, slot]);
+      notify.success("Slot added", { id: "slots", duration: 2200 });
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong adding the slot.");
     } finally {
@@ -191,6 +194,7 @@ const StepSlots = forwardRef(function StepSlots(
     try {
       await api.delete(`/timetables/${workspaceId}/slots/${slotId}`);
       setSlots((current) => current.filter((slot) => slot.id !== slotId));
+      notify.success("Slot removed", { id: "slots", duration: 2200 });
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong removing the slot.");
     }
@@ -208,6 +212,7 @@ const StepSlots = forwardRef(function StepSlots(
         slots.map((slot) => api.delete(`/timetables/${workspaceId}/slots/${slot.id}`))
       );
       setSlots([]);
+      notify.success("Slots cleared", { id: "slots" });
     } catch (err) {
       setError(err.response?.data?.error || "Something went wrong clearing the slots.");
     } finally {

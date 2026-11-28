@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import api, { API_ORIGIN } from "../../lib/api";
+import notify from "../../lib/notify";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import AvatarUploadModal from "./AvatarUploadModal";
-import { Check, Camera } from "lucide-react";
+import { Camera } from "lucide-react";
 
 function getInitials(name, email) {
   if (name && name.trim()) {
@@ -24,7 +25,6 @@ export default function ProfileForm() {
   const [classYear, setClassYear] = useState("");
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const initializedRef = useRef(false);
 
@@ -42,7 +42,6 @@ export default function ProfileForm() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setSaved(false);
 
     const nextErrors = {};
     if (!fullName.trim()) nextErrors.fullName = "Full name is required";
@@ -59,8 +58,7 @@ export default function ProfileForm() {
         classYear: classYear.trim(),
       });
       setProfile(data.profile);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2500);
+      notify.success("Profile saved");
     } catch (err) {
       console.error("Save profile error:", err);
       setErrors({
@@ -157,11 +155,6 @@ export default function ProfileForm() {
           <Button type="submit" disabled={saving}>
             {saving ? "Saving..." : "Save changes"}
           </Button>
-          {saved && (
-            <span className="flex items-center gap-1.5 text-sm text-[var(--color-primary)]">
-              <Check size={16} /> Saved
-            </span>
-          )}
         </div>
       </form>
 

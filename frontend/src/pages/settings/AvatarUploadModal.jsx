@@ -4,6 +4,7 @@ import Modal from "../../components/ui/Modal";
 import Button from "../../components/ui/Button";
 import ZoomSlider from "../../components/ui/ZoomSlider";
 import api, { API_ORIGIN } from "../../lib/api";
+import notify from "../../lib/notify";
 
 const FRAME = 240;
 const MIN_ZOOM_PCT = 100;
@@ -92,6 +93,7 @@ export default function AvatarUploadModal({ open, onClose, onUploaded, profile }
       setImgUrl(url);
     } catch (err) {
       console.error("Load current avatar error:", err);
+      notify.fromError(err, "Couldn't load your current photo");
     } finally {
       setLoadingCurrent(false);
     }
@@ -259,6 +261,7 @@ export default function AvatarUploadModal({ open, onClose, onUploaded, profile }
       const { data } = await api.post("/profile/avatar", formData);
       onUploaded(data.profile);
       onClose();
+      notify.success("Profile photo updated");
     } catch (err) {
       console.error("Avatar upload error:", err);
       setError(err?.response?.data?.error || "Something went wrong uploading your photo");

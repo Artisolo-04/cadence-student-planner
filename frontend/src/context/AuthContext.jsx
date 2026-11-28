@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect, useCallback } from "react";
 import api from "../lib/api";
+import notify from "../lib/notify";
 import { clearUserData } from "../lib/clearUserData";
 
 export const AuthContext = createContext(null);
@@ -38,6 +39,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem("cadence_token", res.data.token);
     setUser(res.data.user);
     setProfile(null);
+    notify.success("Account created", { id: "auth", description: "Let's set up your profile." });
     return res.data;
   }
 
@@ -47,6 +49,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem("cadence_token", res.data.token);
     setUser(res.data.user);
     await loadCurrentUser();
+    notify.success("Welcome back", { id: "auth" });
     return res.data;
   }
 
@@ -54,6 +57,7 @@ export function AuthProvider({ children }) {
     clearUserData();
     setUser(null);
     setProfile(null);
+    notify.info("Signed out", { id: "auth" });
   }
 
   return (

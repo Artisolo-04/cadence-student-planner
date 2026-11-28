@@ -3,6 +3,7 @@ import { EMPTY_PREVIEW } from "../../lib/emptyPreview";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Plus } from "lucide-react";
 import api from "../../lib/api";
+import notify from "../../lib/notify";
 import Button from "../../components/ui/Button";
 import SubjectList from "./SubjectList";
 import SubjectsSkeleton from "./SubjectsSkeleton";
@@ -73,15 +74,24 @@ export default function SubjectsPage() {
       setSubjects((current) =>
         current.map((s) => (s.id === data.subject.id ? { ...s, ...data.subject } : s))
       );
+      notify.success("Subject updated", { description: data.subject?.name });
     } else {
       const { data } = await api.post("/subjects", payload);
       setSubjects((current) => [{ ...data.subject, weekly_hours: 0 }, ...current]);
+      notify.success("Subject added", { description: data.subject?.name });
     }
   }
 
   async function handleDelete(id) {
-    await api.delete(`/subjects/${id}`);
-    setSubjects((current) => current.filter((s) => s.id !== id));
+    const name = subjects.find((x) => x.id === id)?.name;
+    try {
+      await api.delete(`/subjects/${id}`);
+    } catch (err) {
+      notify.fromError(err, "Couldn't delete this subject");
+      throw err;
+    }
+    setSubjects((current) => current.filter((x) => x.id !== id));
+    notify.success("Subject deleted", { description: name });
   }
 
   const loading = waiting || loadedKey !== key;
