@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import api from "../../lib/api";
+import notify from "../../lib/notify";
 
 const SENTINEL_TITLE = ".vault_sentinel";
 
@@ -46,6 +47,7 @@ export function useVaultData() {
         urlPath,
       });
       await fetchVault();
+      notify.success("Added to your vault");
       return data;
     },
     [fetchVault]
@@ -53,8 +55,14 @@ export function useVaultData() {
 
   const removeItem = useCallback(
     async (id) => {
-      await api.delete(`/vault/items/${id}`);
-      await fetchVault();
+      try {
+        await api.delete(`/vault/items/${id}`);
+        await fetchVault();
+      } catch (err) {
+        notify.fromError(err, "Couldn't delete this resource");
+        throw err;
+      }
+      notify.success("Resource deleted");
     },
     [fetchVault]
   );
@@ -63,6 +71,7 @@ export function useVaultData() {
     async (folderName) => {
       await api.delete(`/vault/folders/${encodeURIComponent(folderName)}`);
       await fetchVault();
+      notify.success("Folder deleted");
     },
     [fetchVault]
   );
@@ -71,6 +80,7 @@ export function useVaultData() {
     async (subjectId) => {
       await api.delete(`/vault/subjects/${subjectId}`);
       await fetchVault();
+      notify.success("Subject resources deleted");
     },
     [fetchVault]
   );
@@ -114,7 +124,9 @@ export function useVaultData() {
         }
       };
 
-      return persist();
+      return persist().then(() => {
+        notify.success("Folder updated");
+      });
     },
     [fetchVault]
   );

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import api from "../../../../lib/api";
+import notify from "../../../../lib/notify";
 import { ACCEPTED_EXTENSIONS } from "./constants";
 import { getLinkBrand, deriveResourceType } from "../../resourceMeta";
 
@@ -99,18 +100,31 @@ export default function useAddVaultItemForm({
         formData.append("folderName", targetFolderName);
       }
 
+      const toastId = "vault-upload";
+      // Show the loading toast only if the upload is not instant
+      const loadingTimer = setTimeout(
+        () => notify.loading("Uploading file…", { id: toastId, description: selectedFile.name }),
+        600
+      );
       try {
         const { status } = await api.post("/vault/upload", formData, {
           headers: { "Content-Type": "multipart/form-data" },
+          timeout: 120000,
         });
         if (status === 201) {
           await onUploadComplete?.();
+          clearTimeout(loadingTimer);
+          notify.success("File uploaded", { id: toastId, description: selectedFile.name });
           resetAndClose();
         } else {
+          clearTimeout(loadingTimer);
+          notify.dismiss(toastId);
           setError("Upload did not complete. Please try again.");
         }
       } catch (err) {
         console.error("Vault modal upload error:", err);
+        clearTimeout(loadingTimer);
+        notify.dismiss(toastId);
         setError(err?.response?.data?.error || "Upload failed. Please try again.");
       } finally {
         setSubmitting(false);

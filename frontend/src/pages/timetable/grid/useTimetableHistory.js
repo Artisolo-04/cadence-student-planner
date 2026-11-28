@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import api from "../../../lib/api";
+import notify from "../../../lib/notify";
 
 export function useTimetableHistory({
   timetableId,
@@ -43,6 +44,7 @@ export function useTimetableHistory({
       const { data } = await api.post(`/timetables/${timetableId}/entries/undo`);
       replaceEntries(data.entries, data.currentVersion);
       setCurrentVersion(data.currentVersion);
+      notify.info("Change undone", { id: "tt-history", duration: 2200 });
     } finally {
       release();
     }
@@ -55,6 +57,7 @@ export function useTimetableHistory({
       const { data } = await api.post(`/timetables/${timetableId}/entries/redo`);
       replaceEntries(data.entries, data.currentVersion);
       setCurrentVersion(data.currentVersion);
+      notify.info("Change redone", { id: "tt-history", duration: 2200 });
     } finally {
       release();
     }

@@ -5,6 +5,7 @@ import {
   Calendar, Plus, ArrowLeft, Pencil, Settings2, Check, Undo2, Redo2,
 } from "lucide-react";
 import api from "../../lib/api";
+import notify from "../../lib/notify";
 import Button from "../../components/ui/Button";
 import WorkspaceList from "./WorkspaceList";
 import TimetableSkeleton from "./TimetableSkeleton";
@@ -77,6 +78,7 @@ export default function TimetablePage() {
       setView("grid");
     } catch (err) {
       console.error("Load workspace detail error:", err);
+      notify.fromError(err, "Couldn't open this timetable");
     } finally {
       if (reqId === openReqRef.current) setGridLoading(false);
     }
@@ -96,10 +98,17 @@ export default function TimetablePage() {
 
     await refreshTimetables();
     selectWorkspace(detail.timetable.id);
+    notify.success("Timetable saved", { description: detail.timetable?.name });
   }
 
   async function handleDeleteTimetable(id) {
-    await api.delete(`/timetables/${id}`);
+    const name = timetables.find((t) => t.id === id)?.name;
+    try {
+      await api.delete(`/timetables/${id}`);
+    } catch (err) {
+      notify.fromError(err, "Couldn't delete this timetable");
+      throw err;
+    }
     const remaining = timetables.filter((t) => t.id !== id);
 
     if (String(id) === String(openedIdRef.current)) {
@@ -108,6 +117,7 @@ export default function TimetablePage() {
 
     await refreshTimetables();
     setView(remaining.length ? "list" : "empty");
+    notify.success("Timetable deleted", { description: name });
   }
 
   async function handleMyGroupChange(myGroup) {
@@ -128,8 +138,10 @@ export default function TimetablePage() {
         workspaceId: data.timetable.id,
         myGroup: data.timetable.my_group,
       });
+      notify.success("Group updated", { id: "group-update", duration: 2200 });
     } catch (err) {
       console.error("Update timetable group error:", err);
+      notify.fromError(err, "Couldn't update your group");
     }
   }
 

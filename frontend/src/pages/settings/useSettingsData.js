@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import api from "../../lib/api";
+import notify from "../../lib/notify";
 import {
   publishWorkspaceGroupChange,
   WORKSPACE_LIST_CHANGED_EVENT,
@@ -113,6 +114,7 @@ export function useSettingsData() {
           workspaceId: data.timetable.id,
           myGroup: data.timetable.my_group,
         });
+        notify.success("Group updated", { id: "group-update", duration: 2200 });
       } catch (err) {
         console.error("Update group error:", err);
         setError("Couldn't update your group right now.");
