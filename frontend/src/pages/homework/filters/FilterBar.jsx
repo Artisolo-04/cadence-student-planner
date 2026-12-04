@@ -53,10 +53,11 @@ export default function FilterBar({ filters, setFilter, activeCount, open, onTog
       <button
         type="button"
         onClick={onToggle}
-        aria-haspopup="true"
+        aria-haspopup="dialog"
+          data-filter-trigger
         aria-expanded={open}
         aria-label="Filters"
-        className={`group relative inline-flex aspect-square items-center justify-center gap-2 rounded-lg border p-0 text-sm font-medium transition-colors duration-200 sm:aspect-auto sm:px-3 sm:py-2 ${
+        className={`group relative inline-flex aspect-square items-center justify-center gap-2 rounded-lg border p-0 text-sm font-medium transition-colors duration-200 sm:aspect-auto sm:px-3 sm:py-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-ring)] ${
           highlighted
             ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]"
             : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
