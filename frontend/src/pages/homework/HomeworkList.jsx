@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useDeferredValue, useState } from "react";
 import HomeworkBoard from "./board/HomeworkBoard";
 import FilterBar from "./filters/FilterBar";
 import FilterDrawer from "./filters/FilterDrawer";
@@ -22,6 +22,7 @@ export default function HomeworkList({
   const [error, setError] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { filters, setFilter, toggleInList, reset, filtered, activeCount, dueCounts } = useHomeworkFilters(homework);
+  const deferredItems = useDeferredValue(filtered);
   async function handleDelete() {
     if (!selectedItem) return;
     setError("");
@@ -35,10 +36,10 @@ export default function HomeworkList({
       setDeleting(false);
     }
   }
-  function askDelete(item) {
+  const askDelete = useCallback((item) => {
     setError("");
     setSelectedItem(item);
-  }
+  }, []);
   return (
     <div className="flex h-full w-full min-h-0 flex-col gap-5">
       <ListHeader view={view} onViewChange={setView} onAddNew={onAddNew} />
@@ -53,7 +54,7 @@ export default function HomeworkList({
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
         {view === "list" && (
           <HomeworkTable
-            items={filtered}
+            items={deferredItems}
             onEdit={onEdit}
             onDelete={askDelete}
             onToggleDone={onToggleDone}

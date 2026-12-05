@@ -1,6 +1,6 @@
 import EmptyState from "../../components/ui/EmptyState";
 import { EMPTY_PREVIEW } from "../../lib/emptyPreview";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ClipboardList, Plus } from "lucide-react";
 import api from "../../lib/api";
 import notify from "../../lib/notify";
@@ -33,7 +33,13 @@ export default function HomeworkPage() {
       ]);
       if (reqId !== reqRef.current) return;
       okRef.current = true;
-      setHomework(homeworkRes.data);
+      setHomework((prev) => {
+          const old = new Map(prev.map((h) => [h.id, h]));
+          return homeworkRes.data.map((n) => {
+            const p = old.get(n.id);
+            return p && JSON.stringify(p) === JSON.stringify(n) ? p : n;
+          });
+        });
       setSubjects(subjectsRes.data.subjects);
       nextView = homeworkRes.data.length === 0 || EMPTY_PREVIEW ? "empty" : "list";
     } catch (err) {
@@ -149,6 +155,18 @@ export default function HomeworkPage() {
     saveHomeworkListShape(homework);
   }, [homework, view]);
 
+  // Stable callbacks so memoized rows don't re-render; always call the latest handlers
+  const latest = useRef({});
+  latest.current = { startEdit, handleToggleDone, handleStatusChange };
+  const stable = useMemo(
+    () => ({
+      onEdit: (item) => latest.current.startEdit(item),
+      onToggleDone: (item) => latest.current.handleToggleDone(item),
+      onStatusChange: (id, status) => latest.current.handleStatusChange(id, status),
+    }),
+    []
+  );
+
   const loading = view === "loading";
   const savedShape = loading ? readHomeworkListShape() : null;
   // Remembered as empty: show the real empty state right away, no skeleton rows.
@@ -165,10 +183,10 @@ export default function HomeworkPage() {
           homework={homework}
           subjects={subjects}
           onAddNew={startCreate}
-          onEdit={startEdit}
+          onEdit={stable.onEdit}
           onDelete={handleDelete}
-          onToggleDone={handleToggleDone}
-          onStatusChange={handleStatusChange}
+          onToggleDone={stable.onToggleDone}
+          onStatusChange={stable.onStatusChange}
           onReorder={handleReorder}
         />
       ) : (

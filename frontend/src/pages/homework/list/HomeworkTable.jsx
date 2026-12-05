@@ -1,3 +1,4 @@
+import useMediaQuery from "../../../hooks/useMediaQuery";
 import EmptyState from "../../../components/ui/EmptyState";
 import { SearchX as EmptyFilterIcon } from "lucide-react";
 import HomeworkRow from "./HomeworkRow";
@@ -8,9 +9,10 @@ export const ROW_GRID = "grid-cols-[25px_85px_minmax(0,320px)_1fr_250px_180px_13
 
 export default function HomeworkTable({ items, onEdit, onDelete, onToggleDone, onStatusChange }) {
   const { scrollRef, showTopFade, showBottomFade, updateScrollFades } = useScrollFade(items);
+  const isDesktop = useMediaQuery("(min-width: 640px)");
 
   return (
-    <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 sm:p-4 backdrop-blur-xl">
+    <section className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-2 sm:p-4">
       <div className="relative min-h-0 flex flex-1 p-0 sm:p-2">
         <div
           ref={scrollRef}
@@ -23,6 +25,7 @@ export default function HomeworkTable({ items, onEdit, onDelete, onToggleDone, o
                 key={item.id}
                 item={item}
                 gridClass={ROW_GRID}
+                  isDesktop={isDesktop}
                 onEdit={onEdit}
                 onDelete={onDelete}
                 onToggleDone={onToggleDone}

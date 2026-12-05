@@ -1,27 +1,23 @@
+import { memo } from "react";
 import { AlertTriangle, Clock, Flag, Pencil, Trash2 } from "lucide-react";
 import Checkbox from "../../../components/ui/Checkbox";
 import Dropdown from "../../../components/ui/Dropdown";
 import { PRIORITY_STYLES, STATUS_OPTIONS, formatDueDate, isOverdue } from "../homeworkUtils";
 
-export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggleDone, onStatusChange }) {
+function HomeworkRow({ item, gridClass, isDesktop, onEdit, onDelete, onToggleDone, onStatusChange }) {
   const overdue = isOverdue(item.due_date, item.status);
   const priority = PRIORITY_STYLES[item.priority] || PRIORITY_STYLES.normal;
   const accentColor = item.subject_color || "var(--color-primary)";
 
   return (
     <>
-    
-      <div
+{isDesktop && (
+<div
         style={{
           backgroundImage: `linear-gradient(155deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, color-mix(in srgb, var(--color-tint) 5%, transparent) 55%, transparent 100%)`,
         }}
-        className={`group row-elevated relative hidden sm:grid ${gridClass} items-center gap-4 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-fill-1)] px-3.5 py-3 backdrop-blur-xl transition-all duration-300 ease-out hover:border-[color-mix(in_srgb,var(--color-primary)_50%,transparent)] hover:shadow-[0_10px_30px_-12px_color-mix(in_srgb,var(--color-primary)_35%,transparent)]`}
+        className={`group row-elevated relative grid ${gridClass} items-center gap-4 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-fill-1)] px-3.5 py-3 transition-all duration-300 ease-out hover:border-[color-mix(in_srgb,var(--color-primary)_50%,transparent)] hover:shadow-[0_10px_30px_-12px_color-mix(in_srgb,var(--color-primary)_35%,transparent)]`}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-12 h-24 w-24 rounded-full opacity-15 blur-3xl transition-opacity duration-300 group-hover:opacity-25"
-          style={{ backgroundColor: accentColor }}
-        />
 
         <div className="relative z-10 flex items-center">
           <Checkbox
@@ -34,7 +30,7 @@ export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggl
 
         <div className="relative z-10 flex items-center">
           <span
-            className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] px-2 py-1 text-[11px] font-medium backdrop-blur-md"
+            className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] px-2 py-1 text-[11px] font-medium"
             style={{ color: priority.color }}
           >
             <Flag size={12} />
@@ -60,7 +56,7 @@ export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggl
         <div className="relative z-10 flex min-w-0 items-center">
           {item.subject_name ? (
             <span
-              className="inline-flex w-fit max-w-full items-center gap-1.5 truncate rounded-lg border px-2 py-1 text-[11px] font-medium backdrop-blur-md"
+              className="inline-flex w-fit max-w-full items-center gap-1.5 truncate rounded-lg border px-2 py-1 text-[11px] font-medium"
               title={item.subject_name}
               style={{
                 borderColor: `color-mix(in srgb, ${accentColor} 45%, transparent)`,
@@ -88,7 +84,7 @@ export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggl
 
         <div className="relative z-10 flex items-center">
           <span
-            className={`inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] font-medium backdrop-blur-md ${
+            className={`inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] font-medium ${
               overdue
                 ? "border-[var(--color-danger)]/40 bg-[var(--color-danger)]/10 text-[var(--color-danger)]"
                 : "border-[var(--color-line)] bg-[var(--color-fill-1)] text-[var(--color-text-muted)]"
@@ -114,7 +110,7 @@ export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggl
           <button
             type="button"
             onClick={() => onEdit(item)}
-            className="rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] p-1.5 text-[var(--color-text-muted)] backdrop-blur-md transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary)]"
+            className="rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] p-1.5 text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary)]"
             aria-label={`Edit ${item.title}`}
             title="Edit"
           >
@@ -123,7 +119,7 @@ export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggl
           <button
             type="button"
             onClick={() => onDelete(item)}
-            className="rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] p-1.5 text-[var(--color-text-muted)] backdrop-blur-md transition-colors hover:border-[var(--color-danger)]/40 hover:bg-[var(--color-danger)]/10 hover:text-[var(--color-danger)]"
+            className="rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] p-1.5 text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-danger)]/40 hover:bg-[var(--color-danger)]/10 hover:text-[var(--color-danger)]"
             aria-label={`Delete ${item.title}`}
             title="Delete"
           >
@@ -131,18 +127,15 @@ export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggl
           </button>
         </div>
       </div>
+)}
 
-      <article
+{!isDesktop && (
+<article
         style={{
           backgroundImage: `linear-gradient(155deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, color-mix(in srgb, var(--color-tint) 5%, transparent) 55%, transparent 100%)`,
         }}
-        className="row-elevated relative flex flex-col gap-3 overflow-hidden rounded-xl border border-[var(--color-line)] bg-[var(--color-fill-1)] p-3.5 backdrop-blur-xl sm:hidden"
+        className="row-elevated relative flex flex-col gap-3 overflow-hidden rounded-xl border border-[var(--color-line)] bg-[var(--color-fill-1)] p-3.5"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full opacity-15 blur-3xl"
-          style={{ backgroundColor: accentColor }}
-        />
 
         <div className="relative z-10 flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
@@ -184,7 +177,7 @@ export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggl
             <button
               type="button"
               onClick={() => onEdit(item)}
-              className="flex h-[26px] w-[26px] items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] text-[var(--color-text-muted)] backdrop-blur-md transition-colors active:border-[var(--color-primary)]/40 active:bg-[var(--color-primary)]/10 active:text-[var(--color-primary)]"
+              className="flex h-[26px] w-[26px] items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] text-[var(--color-text-muted)] transition-colors active:border-[var(--color-primary)]/40 active:bg-[var(--color-primary)]/10 active:text-[var(--color-primary)]"
               aria-label={`Edit ${item.title}`}
               title="Edit"
             >
@@ -193,7 +186,7 @@ export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggl
             <button
               type="button"
               onClick={() => onDelete(item)}
-              className="flex h-[26px] w-[26px] items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] text-[var(--color-text-muted)] backdrop-blur-md transition-colors active:border-[var(--color-danger)]/40 active:bg-[var(--color-danger)]/10 active:text-[var(--color-danger)]"
+              className="flex h-[26px] w-[26px] items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] text-[var(--color-text-muted)] transition-colors active:border-[var(--color-danger)]/40 active:bg-[var(--color-danger)]/10 active:text-[var(--color-danger)]"
               aria-label={`Delete ${item.title}`}
               title="Delete"
             >
@@ -247,7 +240,9 @@ export default function HomeworkRow({ item, gridClass, onEdit, onDelete, onToggl
           </div>
         </div>
       </article>
-
-    </>
+)}
+</>
   );
 }
+
+export default memo(HomeworkRow);
