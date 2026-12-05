@@ -19,7 +19,7 @@ export default function HomeworkTable({ items, onEdit, onDelete, onToggleDone, o
           onScroll={updateScrollFades}
           className="scrollbar-hidden h-full overflow-y-scroll rounded-xl min-w-0 flex-1"
         >
-          <div className="flex flex-col gap-2">
+          <div className={`flex flex-col gap-2 ${items.length === 0 ? "min-h-full justify-center" : ""}`}>
             {items.map((item) => (
               <HomeworkRow
                 key={item.id}
