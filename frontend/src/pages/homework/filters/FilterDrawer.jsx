@@ -59,7 +59,6 @@ export default function FilterDrawer({
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
 
-  // Same mount/unmount animation as VaultFilterBar
   useEffect(() => {
     let raf1, raf2;
     if (open) {
@@ -78,12 +77,10 @@ export default function FilterDrawer({
     };
   }, [open]);
 
-  // Outside click + Escape
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (e) => {
       if (popRef.current?.contains(e.target)) return;
-      // the trigger toggles by itself; dropdown menus may be portaled out of the popover
       if (e.target.closest?.('[data-filter-trigger], [role="listbox"], [role="menu"], [role="option"]')) return;
       onClose();
     };
@@ -109,7 +106,21 @@ export default function FilterDrawer({
       const t = document.querySelector("[data-filter-trigger]");
       if (!t) return;
       const r = t.getBoundingClientRect();
-      setPos({ top: r.bottom + 16, right: Math.max(8, window.innerWidth - r.right) });
+      const bar = t.parentElement;
+      const area =
+        document.querySelector("[data-filter-area]") ||
+        bar?.nextElementSibling ||
+        bar?.parentElement?.nextElementSibling;
+      const a = area?.getBoundingClientRect();
+      const mTop = a ? a.top : r.bottom + 16;
+      setPos({
+        top: r.bottom + 16,
+        right: Math.max(8, window.innerWidth - r.right),
+        mTop,
+        mLeft: a ? a.left : 8,
+        mW: a ? a.width : window.innerWidth - 16,
+        mH: a ? a.height : window.innerHeight - mTop - 80,
+      });
     };
     update();
     window.addEventListener("resize", update);
@@ -123,16 +134,27 @@ export default function FilterDrawer({
   if (!mounted) return null;
 
   return createPortal(
-    <div style={{ top: pos.top, right: pos.right }} className="fixed z-40 w-[calc(100vw-1rem)] max-w-80 sm:w-80">
+    // Mobile: same top/left/width as the list section, height follows content (section height = max). Desktop: small popover.
+    <div
+      style={{
+        "--pop-top": `${pos.top}px`,
+        "--pop-right": `${pos.right}px`,
+        "--m-top": `${pos.mTop ?? pos.top}px`,
+        "--m-left": `${pos.mLeft ?? 8}px`,
+        "--m-w": `${pos.mW ?? window.innerWidth - 16}px`,
+        "--m-h": `${pos.mH ?? 400}px`,
+      }}
+      className="fixed z-40 left-[var(--m-left)] top-[var(--m-top)] max-h-[var(--m-h)] w-[var(--m-w)] sm:max-h-none sm:left-auto sm:right-[var(--pop-right)] sm:top-[var(--pop-top)] sm:h-auto sm:w-80"
+    >
       <div
         ref={popRef}
         role="dialog"
         aria-label="Homework filters"
-        className={`flex max-h-[70dvh] origin-top-right flex-col gap-4 overflow-y-auto scrollbar-cadence rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-lg transition-all duration-150 ease-out ${
+        className={`flex max-h-[var(--m-h)] origin-top-right flex-col gap-3 overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-3 shadow-lg transition-all duration-150 ease-out scrollbar-cadence sm:h-auto sm:max-h-[70dvh] sm:gap-4 sm:overflow-y-auto sm:p-4 ${
           visible ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 -translate-y-1"
         }`}
       >
-        <div className="flex h-6 items-center justify-between">
+        <div className="flex h-6 shrink-0 items-center justify-between">
           <p className="text-sm font-semibold text-[var(--color-text)]">Filters</p>
           {activeCount > 0 && (
             <button

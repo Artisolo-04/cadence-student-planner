@@ -3,7 +3,6 @@ import { Search, X } from "lucide-react";
 import { CustomScrollbar } from "../../../components/ui/CustomScrollbar";
 
 const SEARCH_THRESHOLD = 8;
-const MAX_HEIGHT = 160;
 const FADE_SIZE = 20;
 const FADE_THRESHOLD = 4;
 
@@ -58,7 +57,7 @@ export default function SubjectsField({ subjects, selectedIds, onToggle }) {
   const mask = `linear-gradient(to bottom, transparent 0, #000 ${fade.top ? FADE_SIZE : 0}px, #000 calc(100% - ${fade.bottom ? FADE_SIZE : 0}px), transparent 100%)`;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex shrink-0 flex-col gap-2">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
         Subjects
       </p>
@@ -100,8 +99,8 @@ export default function SubjectsField({ subjects, selectedIds, onToggle }) {
           <div
             ref={scrollRef}
             onScroll={updateFade}
-            style={{ maxHeight: MAX_HEIGHT, maskImage: mask, WebkitMaskImage: mask }}
-            className="scrollbar-hidden min-w-0 flex-1 overflow-y-auto"
+            style={{ maskImage: mask, WebkitMaskImage: mask }}
+            className="scrollbar-hidden max-h-[7.25rem] min-w-0 flex-1 overflow-y-auto sm:max-h-40"
           >
             <div className="flex flex-wrap gap-1.5 py-1 pr-3">
               {visibleSubjects.map((s) => {
