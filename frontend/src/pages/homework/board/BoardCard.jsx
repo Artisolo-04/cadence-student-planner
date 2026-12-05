@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { AlertTriangle, Flag, Pencil, Trash2 } from "lucide-react";
 import Button from "../../../components/ui/Button";
@@ -7,8 +7,8 @@ import { PRIORITY_STYLES, STATUS_OPTIONS, formatDueDate, isOverdue } from "../ho
 
 const EXIT_DURATION = 0.55;
 const ENTER_DELAY = 0.12;
-const HIDDEN_STATE = { opacity: 0, scale: 0.82, filter: "blur(10px)" };
-const VISIBLE_STATE = { opacity: 1, scale: 1, filter: "blur(0px)" };
+const HIDDEN_STATE = { opacity: 0, scale: 0.82 };
+const VISIBLE_STATE = { opacity: 1, scale: 1 };
 const EASE = [0.22, 1, 0.36, 1];
 const GLOW_DURATION = 1.1;
 
@@ -29,7 +29,7 @@ const GLOW_KEYFRAMES = {
   ],
 };
 
-export default function BoardCard({ item, onEdit, onDelete, onStatusChange, revealed = true, justArrived = false }) {
+function BoardCard({ item, onEdit, onDelete, onStatusChange, revealed = true, justArrived = false }) {
   const [isLeaving, setIsLeaving] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const overdue = isOverdue(item.due_date, item.status);
@@ -68,14 +68,9 @@ export default function BoardCard({ item, onEdit, onDelete, onStatusChange, reve
         backgroundImage:
           "linear-gradient(155deg, color-mix(in srgb, var(--color-primary) 14%, transparent) 0%, color-mix(in srgb, var(--color-tint) 6%, transparent) 55%, transparent 100%)",
         pointerEvents: isLeaving ? "none" : "auto",
-        willChange: "transform, filter, opacity",
       }}
-      className="group row-elevated relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-fill-1)] p-3.5 backdrop-blur-xl transition-colors duration-300 ease-out hover:border-[color-mix(in_srgb,var(--color-primary)_55%,transparent)] hover:shadow-[0_0_28px_-8px_color-mix(in_srgb,var(--color-primary)_40%,transparent)]"
+      className="group row-elevated relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-fill-1)] p-3.5 transition-colors duration-300 ease-out hover:border-[color-mix(in_srgb,var(--color-primary)_55%,transparent)] hover:shadow-[0_0_28px_-8px_color-mix(in_srgb,var(--color-primary)_40%,transparent)]"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-[var(--color-primary)] opacity-10 blur-3xl transition-opacity duration-300 group-hover:opacity-20"
-      />
 
       {!shouldReduceMotion && (
         <motion.div
@@ -128,7 +123,7 @@ export default function BoardCard({ item, onEdit, onDelete, onStatusChange, reve
           size="icon"
           onClick={() => onEdit(item)}
           style={{ height: "26px", width: "26px" }}
-          className="shrink-0 rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] backdrop-blur-md hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary)]"
+          className="shrink-0 rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary)]"
           aria-label={`Edit ${item.title}`}
           title="Edit"
         >
@@ -142,7 +137,7 @@ export default function BoardCard({ item, onEdit, onDelete, onStatusChange, reve
               onDelete(item);
             }}
             style={{ height: "26px", width: "26px" }}
-            className="shrink-0 rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] backdrop-blur-md hover:border-[var(--color-danger)]/40 hover:bg-[var(--color-danger)]/10 hover:text-[var(--color-danger)]"
+            className="shrink-0 rounded-lg border border-[var(--color-line)] bg-[var(--color-fill-1)] hover:border-[var(--color-danger)]/40 hover:bg-[var(--color-danger)]/10 hover:text-[var(--color-danger)]"
             aria-label={`Delete ${item.title}`}
             title="Delete"
           >
@@ -185,3 +180,5 @@ export default function BoardCard({ item, onEdit, onDelete, onStatusChange, reve
     </motion.article>
   );
 }
+
+export default memo(BoardCard);
