@@ -1,3 +1,4 @@
+const MAX_PG_INTEGER = 2147483647;
 const VALID_GROUP_TAGS = ["all", "g1", "g2"];
 
 function isPositiveId(value) {
@@ -7,7 +8,7 @@ function isPositiveId(value) {
 function parsePositiveRouteId(raw) {
   if (typeof raw !== "string" || !/^[1-9]\d*$/.test(raw)) return null;
   const value = Number(raw);
-  return Number.isSafeInteger(value) ? value : null;
+  return Number.isSafeInteger(value) && value <= MAX_PG_INTEGER ? value : null;
 }
 
 function validateEntryInput(body) {
