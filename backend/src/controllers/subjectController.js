@@ -7,13 +7,14 @@ const {
   findSubjectDetail,
 } = require("../models/Subject");
 
+const MAX_PG_INTEGER = 2147483647;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const { unlinkOwnedVaultFile } = require("../utils/vaultFiles");
 
 function parseTimetableId(raw) {
   if (raw == null || raw === "") return { timetableId: null, invalid: false };
   const timetableId = Number(raw);
-  if (!Number.isInteger(timetableId) || timetableId <= 0) {
+  if (!Number.isInteger(timetableId) || timetableId <= 0 || timetableId > MAX_PG_INTEGER) {
     return { timetableId: null, invalid: true };
   }
   return { timetableId, invalid: false };
@@ -47,7 +48,7 @@ function validateSubjectInput(body) {
 
 function parseSubjectId(raw) {
   const id = Number(raw);
-  return Number.isSafeInteger(id) && id > 0 ? id : null;
+  return Number.isSafeInteger(id) && id > 0 && id <= MAX_PG_INTEGER ? id : null;
 }
 
 async function addSubject(req, res) {
