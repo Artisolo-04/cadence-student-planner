@@ -315,16 +315,22 @@ async function removeVaultSubject(req, res) {
     client?.release();
   }
 
-  const unlinkTargets = resources.filter((r) => VAULT_FILE_TYPES.includes(r.resource_type));
-  await Promise.all(
+  const unlinkTargets = resources.filter(
+    (r) =>
+      VAULT_FILE_TYPES.includes(r.resource_type) &&
+      r.url_path &&
+      !/^https?:\/\//i.test(r.url_path)
+  );
+  const unlinkResults = await Promise.all(
     unlinkTargets.map((r) => unlinkOwnedVaultFile(r.url_path, req.userId))
   );
+  const filesUnlinked = unlinkResults.filter(Boolean).length;
 
   return res.json({
     deleted: true,
     subjectId: id,
     rowsDeleted: resources.length,
-    filesUnlinked: unlinkTargets.length,
+    filesUnlinked,
   });
 }
 
