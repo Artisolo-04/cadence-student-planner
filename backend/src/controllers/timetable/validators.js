@@ -2,7 +2,7 @@ const MAX_PG_INTEGER = 2147483647;
 const VALID_GROUP_TAGS = ["all", "g1", "g2"];
 
 function isPositiveId(value) {
-  return Number.isSafeInteger(value) && value > 0;
+  return Number.isSafeInteger(value) && value > 0 && value <= MAX_PG_INTEGER;
 }
 
 function parsePositiveRouteId(raw) {
