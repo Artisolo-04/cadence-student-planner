@@ -516,9 +516,11 @@ test("malformed JSON returns 400 and bodies over the parser limit return 413", a
       .set("Content-Type", "application/json")
       .send("{bad");
     assert.equal(malformed.status, 400);
+    assert.deepEqual(malformed.body, { error: "Invalid JSON body" });
 
     const huge = await api(user.token, "post", BASE, valid({ notes: "x".repeat(200000) }));
     assert.equal(huge.status, 413);
+    assert.deepEqual(huge.body, { error: "Request body too large" });
 
     assert.deepEqual(await listHomework(user.token), []);
   } finally {

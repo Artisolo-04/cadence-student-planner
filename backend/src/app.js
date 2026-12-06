@@ -26,4 +26,18 @@ app.use(require("./middleware/rejectNullChars"));
 app.use("/uploads/avatars", express.static(path.join(__dirname, "..", "uploads", "avatars")));
 app.use("/api", apiRoutes);
 
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "Invalid JSON body" });
+  }
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({ error: "Request body too large" });
+  }
+
+  console.error("Unhandled request error:", err);
+  return res.status(500).json({ error: "Internal server error" });
+});
+
 module.exports = app;
