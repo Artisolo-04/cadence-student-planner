@@ -4,7 +4,8 @@
   "version": "0.0.1",
   "type": "commonjs",
   "scripts": {
-    "dev": "node src/server.js"
+    "dev": "node src/server.js",
+    "test": "NODE_PATH=./node_modules node --test ../tests/backend/*/*.test.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -14,5 +15,8 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.2.0",
     "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
   }
 }
