@@ -1,9 +1,17 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 const path = require("path");
 const apiRoutes = require("./routes/api");
 
 const app = express();
+
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  strictTransportSecurity: process.env.NODE_ENV === "production"
+    ? { maxAge: 15552000, includeSubDomains: false }
+    : false,
+}));
 
 const allowedOrigins = new Set(
   (process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174")
