@@ -47,7 +47,7 @@ async function listVault(req, res) {
     const rows = await findResourcesByUserId(req.userId);
 
     const bySubject = {};
-    const byFolder = {};
+    const byFolder = Object.create(null);
     for (const r of rows) {
       if (r.subject_id !== null) {
         (bySubject[r.subject_id] ||= { subjectId: r.subject_id, subjectName: r.subject_name, items: [] }).items.push(r);
