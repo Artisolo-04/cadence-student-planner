@@ -14,6 +14,7 @@ const pool = require("../config/db");
 const { containsNull, NULL_CHARS_MESSAGE } = require("../middleware/rejectNullChars");
 const { VAULT_EXT_TYPE_MAP, VAULT_FILE_TYPES } = require("../middleware/upload");
 const {
+  resolveOwnedVaultFile,
   unlinkOwnedVaultFile,
   validateVaultFileContent,
 } = require("../utils/vaultFiles");
@@ -517,7 +518,45 @@ async function uploadDocument(req, res) {
   }
 }
 
+async function getVaultFile(req, res) {
+  const urlPath = `/uploads/vault-docs/${req.params.filename}`;
+  const filePath = resolveOwnedVaultFile(urlPath, req.userId);
+  if (!filePath) return res.status(404).json({ error: "File not found" });
+
+  try {
+    const owned = await pool.query(
+      "SELECT 1 FROM subject_resources WHERE user_id = $1 AND url_path = $2",
+      [req.userId, urlPath]
+    );
+    if (owned.rowCount === 0) {
+      return res.status(404).json({ error: "File not found" });
+    }
+
+    return res.sendFile(
+      filePath,
+      {
+        headers: {
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+        },
+      },
+      (err) => {
+        if (!err || res.headersSent) return;
+        if (err.code === "ENOENT") {
+          return res.status(404).json({ error: "File not found" });
+        }
+        console.error("VAULT FILE DELIVERY ERROR:", err);
+        return res.status(500).json({ error: "Failed to load file" });
+      }
+    );
+  } catch (err) {
+    console.error("VAULT FILE LOOKUP ERROR:", err);
+    return res.status(500).json({ error: "Failed to load file" });
+  }
+}
+
 module.exports = {
+  getVaultFile,
   listVault,
   addVaultItem,
   updateVaultItem,

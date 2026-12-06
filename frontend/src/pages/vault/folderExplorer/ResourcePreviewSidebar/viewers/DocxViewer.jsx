@@ -3,7 +3,7 @@ import mammoth from "mammoth";
 import DOMPurify from "dompurify";
 import { FileWarning } from "lucide-react";
 import PreviewSkeleton from "../PreviewSkeleton";
-import { resolveAssetUrl } from "../resolveAssetUrl";
+import { loadAsset } from "../resolveAssetUrl";
 import useScrollFade from "../../../../../hooks/useScrollFade";
 import { TopFade, BottomFade } from "../../../../../components/ui/ScrollFadeOverlay";
 import { CustomScrollbar } from "../../../../../components/ui/CustomScrollbar";
@@ -25,9 +25,7 @@ export default function DocxViewer({ item }) {
 
     (async () => {
       try {
-        const res = await fetch(resolveAssetUrl(item.url_path));
-        if (!res.ok) throw new Error(`Fetch failed: ${res.status}`);
-        const arrayBuffer = await res.arrayBuffer();
+        const arrayBuffer = await loadAsset(item.url_path, "arraybuffer");
         const { value } = await mammoth.convertToHtml({ arrayBuffer });
         if (!cancelled) {
           setHtml(DOMPurify.sanitize(value));

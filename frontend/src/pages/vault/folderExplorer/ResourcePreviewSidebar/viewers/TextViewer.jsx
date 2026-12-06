@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AlertCircle } from "lucide-react";
-import { resolveAssetUrl } from "../resolveAssetUrl";
+import { loadAsset } from "../resolveAssetUrl";
 import useScrollFade from "../../../../../hooks/useScrollFade";
 import { TopFade, BottomFade } from "../../../../../components/ui/ScrollFadeOverlay";
 import { CustomScrollbar } from "../../../../../components/ui/CustomScrollbar";
@@ -20,11 +20,7 @@ export default function TextViewer({ item }) {
     let cancelled = false;
     setState({ status: "loading", content: "" });
 
-    fetch(resolveAssetUrl(item.url_path))
-      .then((res) => {
-        if (!res.ok) throw new Error(`Request failed (${res.status})`);
-        return res.text();
-      })
+    loadAsset(item.url_path, "text")
       .then((text) => {
         if (!cancelled) setState({ status: "ready", content: text });
       })

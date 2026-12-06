@@ -3,6 +3,7 @@ const router = express.Router();
 const { requireAuth } = require("../middleware/auth");
 const { vaultDocUpload } = require("../middleware/upload");
 const {
+  getVaultFile,
   listVault,
   addVaultItem,
   updateVaultItem,
@@ -13,6 +14,7 @@ const {
 } = require("../controllers/vaultController");
 
 router.get("/", requireAuth, listVault);
+router.get("/files/:filename", requireAuth, getVaultFile);
 router.post("/items", requireAuth, addVaultItem);
 router.patch("/items/:id", requireAuth, updateVaultItem);
 router.delete("/items/:id", requireAuth, removeVaultItem);

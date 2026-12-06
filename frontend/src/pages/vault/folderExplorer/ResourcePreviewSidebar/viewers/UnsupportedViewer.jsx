@@ -1,7 +1,7 @@
 import { FileWarning, ExternalLink, Download } from "lucide-react";
 import Button from "../../../../../components/ui/Button";
-import { resolveAssetUrl } from "../resolveAssetUrl";
-import { isDownloadKind, downloadFile } from "../downloadFile";
+
+import { isDownloadKind, downloadFile, openAssetInNewTab } from "../downloadFile";
 
 export default function UnsupportedViewer({ item, meta }) {
   const showDownload = isDownloadKind(meta);
@@ -16,7 +16,7 @@ export default function UnsupportedViewer({ item, meta }) {
       </p>
       <Button
         variant="secondary"
-        onClick={showDownload ? () => downloadFile(item) : () => item.url_path && window.open(resolveAssetUrl(item.url_path), "_blank", "noopener,noreferrer")}
+        onClick={showDownload ? () => downloadFile(item) : () => openAssetInNewTab(item)}
         disabled={!item.url_path}
         className="gap-1.5 px-3 py-2 text-xs"
       >

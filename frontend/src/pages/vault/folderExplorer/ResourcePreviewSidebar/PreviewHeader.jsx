@@ -1,7 +1,7 @@
 import { ExternalLink, Download, HardDrive, Layers } from "lucide-react";
 import { formatBytes } from "../FolderExplorerModal";
-import { resolveAssetUrl } from "./resolveAssetUrl";
-import { isDownloadKind, downloadFile } from "./downloadFile";
+
+import { isDownloadKind, downloadFile, openAssetInNewTab } from "./downloadFile";
 import { AccentHeaderShell, AccentIconBox, HeaderCloseButton } from "../../../../components/ui/AccentHeader";
 
 export default function PreviewHeader({ item, meta, onClose }) {
@@ -52,10 +52,7 @@ export default function PreviewHeader({ item, meta, onClose }) {
         {!showDownload && (
           <button
             type="button"
-            onClick={() =>
-              item.url_path &&
-              window.open(resolveAssetUrl(item.url_path), "_blank", "noopener,noreferrer")
-            }
+            onClick={() => openAssetInNewTab(item)}
             disabled={!item.url_path}
             aria-label="Open in new tab"
             className="rounded-md p-1.5 text-[var(--color-text-muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary)_10%,transparent)] hover:text-[var(--color-primary)] disabled:pointer-events-none disabled:opacity-40"
