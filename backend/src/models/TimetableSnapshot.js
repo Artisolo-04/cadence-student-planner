@@ -199,13 +199,8 @@ async function restoreVersion(timetableId, targetVersion, expectedCurrentVersion
          VALUES ${values.join(", ")}`,
         params
       );
-
-      await client.query(
-        `SELECT setval(
-           pg_get_serial_sequence('timetable_entries', 'id'),
-           GREATEST((SELECT COALESCE(MAX(id), 1) FROM timetable_entries), 1)
-         )`
-      );
+      // Restored ids were issued by the shared sequence, so it is already past them.
+      // Calling setval here could lower it and hand out ids that other rows hold.
     }
 
     await client.query(
