@@ -32,9 +32,6 @@ function validateBody(body) {
   if (title.trim().length > 255) {
     return { error: "Title must be 255 characters or fewer" };
   }
-  if (title.includes("\u0000")) {
-    return { error: "Title must not contain null characters" };
-  }
   if (!isValidDate(dueDate)) {
     return { error: "Due date must be a valid date in YYYY-MM-DD format" };
   }
@@ -46,9 +43,6 @@ function validateBody(body) {
   }
   if (notes != null && typeof notes !== "string") {
     return { error: "Notes must be a string" };
-  }
-  if (typeof notes === "string" && notes.includes("\u0000")) {
-    return { error: "Notes must not contain null characters" };
   }
   if (status != null && !STATUSES.has(status)) {
     return { error: "Invalid status" };

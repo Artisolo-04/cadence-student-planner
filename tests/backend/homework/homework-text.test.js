@@ -55,14 +55,14 @@ test("homework title and notes reject null bytes with 400", async () => {
       title: "a\u0000b",
     });
     assert.equal(badTitle.status, 400);
-    assert.equal(badTitle.body.error, "Title must not contain null characters");
+    assert.equal(badTitle.body.error, "Request body must not contain null characters");
 
     const badNotes = await api(user.token, "post", "/api/homework", {
       ...base,
       notes: "a\u0000b",
     });
     assert.equal(badNotes.status, 400);
-    assert.equal(badNotes.body.error, "Notes must not contain null characters");
+    assert.equal(badNotes.body.error, "Request body must not contain null characters");
 
     const created = await api(user.token, "post", "/api/homework", {
       ...base,
@@ -76,14 +76,14 @@ test("homework title and notes reject null bytes with 400", async () => {
       title: "a\u0000b",
     });
     assert.equal(updTitle.status, 400);
-    assert.equal(updTitle.body.error, "Title must not contain null characters");
+    assert.equal(updTitle.body.error, "Request body must not contain null characters");
 
     const updNotes = await api(user.token, "patch", `/api/homework/${id}`, {
       ...base,
       notes: "a\u0000b",
     });
     assert.equal(updNotes.status, 400);
-    assert.equal(updNotes.body.error, "Notes must not contain null characters");
+    assert.equal(updNotes.body.error, "Request body must not contain null characters");
 
     const list = await api(user.token, "get", "/api/homework");
     assert.equal(list.status, 200);
