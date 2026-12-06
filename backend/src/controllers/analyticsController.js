@@ -20,6 +20,9 @@ function getAnalyticsOptions(query) {
   const timetableId = parseOptionalId(query.timetableId);
   if (timetableId.error) return timetableId;
 
+  if (query.days !== undefined && typeof query.days !== "string") {
+    return { error: "days must be 7, 30, or 90" };
+  }
   const days = query.days === undefined ? 30 : Number(query.days);
   if (!VALID_DAYS.has(days)) {
     return { error: "days must be 7, 30, or 90" };
