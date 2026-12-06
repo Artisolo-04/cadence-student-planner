@@ -7,7 +7,6 @@ const {
   findResourceById,
   updateResource,
   deleteResource,
-  findResourcesByFolder,
   deleteResourcesByFolder,
 } = require("../models/Vault");
 
@@ -241,12 +240,10 @@ async function removeVaultFolder(req, res) {
       return res.status(400).json({ error: "Invalid folder name" });
     }
 
-    const resources = await findResourcesByFolder(req.userId, folderName);
+    const resources = await deleteResourcesByFolder(req.userId, folderName);
     if (resources.length === 0) {
       return res.status(404).json({ error: "Folder not found or already empty" });
     }
-
-    await deleteResourcesByFolder(req.userId, folderName);
 
     const unlinkTargets = resources.filter(
       (r) =>
@@ -255,7 +252,7 @@ async function removeVaultFolder(req, res) {
         !/^https?:\/\//i.test(r.url_path)
     );
 
-    await Promise.all(
+    const unlinkResults = await Promise.all(
       unlinkTargets.map((r) =>
         unlinkOwnedVaultFile(r.url_path, req.userId)
       )
@@ -265,7 +262,7 @@ async function removeVaultFolder(req, res) {
       deleted: true,
       folderName,
       rowsDeleted: resources.length,
-      filesUnlinked: unlinkTargets.length,
+      filesUnlinked: unlinkResults.filter(Boolean).length,
     });
   } catch (err) {
     console.error("REMOVE VAULT FOLDER ERROR:", err);
@@ -283,23 +280,19 @@ async function removeVaultSubject(req, res) {
     client = await pool.connect();
     await client.query("BEGIN");
 
-    const selectResult = await client.query(
-      `SELECT id, url_path, resource_type
-       FROM subject_resources
-       WHERE user_id = $1 AND subject_id = $2`,
+    const deleteResult = await client.query(
+      `DELETE FROM subject_resources
+       WHERE user_id = $1 AND subject_id = $2
+       RETURNING id, url_path, resource_type`,
       [req.userId, id]
     );
-    resources = selectResult.rows;
+    resources = deleteResult.rows;
 
     if (resources.length === 0) {
       await client.query("ROLLBACK");
       return res.status(404).json({ error: "Subject vault is empty or not found" });
     }
 
-    await client.query(
-      "DELETE FROM subject_resources WHERE user_id = $1 AND subject_id = $2",
-      [req.userId, id]
-    );
     await client.query("COMMIT");
   } catch (err) {
     if (client) {
