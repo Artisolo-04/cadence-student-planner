@@ -12,6 +12,7 @@ const {
 } = require("../models/Vault");
 
 const pool = require("../config/db");
+const { containsNull, NULL_CHARS_MESSAGE } = require("../middleware/rejectNullChars");
 const { VAULT_EXT_TYPE_MAP, VAULT_FILE_TYPES } = require("../middleware/upload");
 const {
   unlinkOwnedVaultFile,
@@ -236,7 +237,7 @@ async function removeVaultItem(req, res) {
 async function removeVaultFolder(req, res) {
   try {
     const folderName = (req.params.name || "").trim();
-    if (!folderName || folderName.length > 120) {
+    if (!folderName || folderName.length > 120 || folderName.includes("\u0000")) {
       return res.status(400).json({ error: "Invalid folder name" });
     }
 
@@ -381,6 +382,11 @@ async function uploadDocument(req, res) {
   if (!req.file) return res.status(400).json({ error: "No file provided" });
 
   const writtenPath = req.file.path;
+
+  if (containsNull(req.body)) {
+    await safeUnlink(writtenPath);
+    return res.status(400).json({ error: NULL_CHARS_MESSAGE });
+  }
   const ext = path.extname(req.file.originalname).toLowerCase();
   const resourceType = VAULT_EXT_TYPE_MAP[ext];
 

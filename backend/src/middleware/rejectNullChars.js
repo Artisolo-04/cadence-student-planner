@@ -27,3 +27,5 @@ function rejectNullChars(req, res, next) {
 }
 
 module.exports = rejectNullChars;
+module.exports.containsNull = containsNull;
+module.exports.NULL_CHARS_MESSAGE = MESSAGE;
