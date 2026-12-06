@@ -45,7 +45,7 @@ test("Vault file downloads require authentication and resource ownership", async
       .field("folderName", "Private test")
       .attach(
         "file",
-        Buffer.from("private test file content\n"),
+        Buffer.from("Priv\u00e9 \u2013 fichier UTF-8\n"),
         {
           filename: "cadence-vault-private-access-" + randomUUID() + ".txt",
           contentType: "text/plain",
@@ -72,7 +72,8 @@ test("Vault file downloads require authentication and resource ownership", async
       .get(endpoint)
       .set("Authorization", "Bearer " + owner.token);
     assert.equal(owned.status, 200);
-    assert.equal(owned.text, "private test file content\n");
+    assert.equal(owned.text, "Priv\u00e9 \u2013 fichier UTF-8\n");
+    assert.match(owned.headers["content-type"], /charset=utf-8/i);
     assert.equal(owned.headers["cache-control"], "private, no-store");
     assert.equal(owned.headers["x-content-type-options"], "nosniff");
   } finally {
