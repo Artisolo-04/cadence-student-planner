@@ -14,6 +14,8 @@ const request = require("supertest");
 const app = require("../../../backend/src/app");
 const pool = require("../../../backend/src/config/db");
 const avatarDir = path.resolve(__dirname, "../../../backend/uploads/avatars");
+// Only files created during this run may be deleted (names end with a ms timestamp).
+const TEST_START = Date.now();
 
 async function filesForUser(userId) {
   let names;
@@ -24,7 +26,11 @@ async function filesForUser(userId) {
     throw err;
   }
   const prefix = `user-${userId}-`;
-  return names.filter((name) => name.startsWith(prefix));
+  return names.filter((name) => {
+    if (!name.startsWith(prefix)) return false;
+    const m = name.match(/-(\d{13})\.[A-Za-z0-9]+$/);
+    return m !== null && Number(m[1]) >= TEST_START;
+  });
 }
 
 test("avatar upload rejects invalid requests and cleans uploaded files", async () => {
