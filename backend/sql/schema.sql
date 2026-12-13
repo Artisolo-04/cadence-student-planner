@@ -165,3 +165,7 @@ DROP TRIGGER IF EXISTS trg_resequence_slots ON timetable_slots;
 CREATE TRIGGER trg_resequence_slots
 AFTER INSERT OR DELETE OR UPDATE OF start_time ON timetable_slots
 FOR EACH ROW EXECUTE FUNCTION resequence_timetable_slots();
+
+COMMENT ON COLUMN subject_resources.file_size_bytes IS 'True on-disk size in bytes, captured from multer/fs.stat at ingestion time. NULL for link resources.';
+COMMENT ON COLUMN subject_resources.mime_type IS 'True MIME type reported by multer at ingestion time. NULL for link resources.';
+COMMENT ON COLUMN subject_resources.page_count IS 'Document page count. NULL until computed; NULL permanently for non-paginated types.';
