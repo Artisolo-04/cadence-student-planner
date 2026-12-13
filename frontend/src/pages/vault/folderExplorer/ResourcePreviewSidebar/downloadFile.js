@@ -45,7 +45,11 @@ export async function openAssetInNewTab(item) {
   tab.opener = null;
 
   try {
-    const blob = await loadAsset(item.url_path, "blob");
+    let blob = await loadAsset(item.url_path, "blob");
+    // Text files: force UTF-8 so the new tab does not guess Windows-1252.
+    if (blob.type.startsWith("text/")) {
+      blob = new Blob([blob], { type: "text/plain;charset=utf-8" });
+    }
     const blobUrl = URL.createObjectURL(blob);
     tab.location.replace(blobUrl);
     window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
