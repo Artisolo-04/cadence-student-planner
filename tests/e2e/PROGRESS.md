@@ -5,11 +5,11 @@
 2. settings + subjects: DONE (22 tests: profile form, group per workspace, theme, sidebar workspace switcher, subjects CRUD, detail drawer basics)
 3. homework: DONE (18 tests: CRUD, status, filters, board)
 4. dashboard + analytics (smoke): DONE (2 tests: dashboard student card, analytics overview summary tiles)
-5. timetable (wizard, grid, drag and drop): TODO (next)
-6. vault (workspaces/folders, then upload/preview): TODO
+5. timetable: DONE (3 tests: wizard validation and creation, grid subject assignment, drag and drop)
+6. vault (workspaces/folders, then upload/preview): TODO (next)
 7. full run on dev, fix remaining failures: TODO
 
-Total: 54 tests; all green in previous area runs (about 1.1 min for the original 52). Dashboard smoke run: 2 passed in 2.8s.
+Total: 57 tests. Areas 1–4 passed in previous runs; timetable area passed with 3 tests (9.9s).
 
 ## Not covered yet (candidates for later)
 - Avatar upload modal in settings (needs a real image file; AvatarUploadModal.jsx not read yet)
@@ -17,6 +17,7 @@ Total: 54 tests; all green in previous area runs (about 1.1 min for the original
 - Subject colour picker (ColorSwatchPicker)
 - Homework: toasts and Undo action, due filters Today/Next 7 days/Later, notes/title search on notes, phone layout
 - Dashboard and analytics have smoke coverage only; richer interactions are not covered
+- Timetable: edit setup, delete, group/view options, clearing or changing entries, drag moves/resizing, undo/redo
 
 ## Known app issues
 - UserMenu "Profile" item navigates to /profile, but App.jsx has no such route (the catch-all redirects to /). Not tested.
@@ -24,7 +25,7 @@ Total: 54 tests; all green in previous area runs (about 1.1 min for the original
 
 ## Setup notes
 - Playwright lives in tests/e2e (own package.json). Config: playwright.config.js, baseURL http://localhost:5173, 1 worker, testMatch **/*.spec.js.
-- Specs: auth/, settings/, subjects/, homework/, dashboard/. Helpers: helpers/api.js, helpers/homework-ui.js.
+- Specs: auth/, settings/, subjects/, homework/, dashboard/, timetable/. Helpers: helpers/api.js, helpers/homework-ui.js.
 - Servers: backend (cd backend && E2E_NO_RATE_LIMIT=1 npm run dev), frontend (cd frontend && npm run dev -- --host).
 - E2E_NO_RATE_LIMIT=1 turns off auth rate limits. Without it signup is limited to 100/hour/IP and login to 10 per 15 min. Restart the backend to reset the in-memory limits.
 - Right after a backend restart the first full run can show timeouts on the first tests (cold start). Rerun before debugging.
@@ -32,6 +33,7 @@ Total: 54 tests; all green in previous area runs (about 1.1 min for the original
 - createUser signs up through the API and never calls /auth/login. useSession seeds localStorage cadence_token with addInitScript.
 - The active workspace is the id in localStorage cadence_last_workspace (else the first timetable). setLastWorkspace makes it deterministic.
 - API profile fields are snake_case (full_name). Timetables expose my_group (null, "g1", "g2"). POST /homework returns the homework object directly.
+- Timetable grid tests seed a timetable, day, slot, and subject through the API. The wizard spec covers the UI setup flow.
 - data-testid added: user-menu-button, homework-row, board-column-<status>.
 - Homework tests use desktop viewport; rows appear at 640px and up, inline calendar at 768px and up.
 - Every run leaves e2e_*@example.com users and their data in the DB.
@@ -46,10 +48,12 @@ Total: 54 tests; all green in previous area runs (about 1.1 min for the original
 - Homework view switch uses role="tab"; filters drawer is role="dialog" named "Homework filters". Due and sort selects use role="listbox" options.
 - Homework due text uses toLocaleDateString (en-US in Playwright), see fmtDue.
 - Dashboard smoke assertions use visible "Student ID" and "Test Student" text. Analytics smoke assertions use the Analytics heading and summary labels.
+- Timetable grid cells expose data-cell-key; saved entries expose data-entry-card and data-subject-id. Grid weekday labels are CSS-uppercase, so use a case-insensitive text matcher.
+- For timetable drag and drop, start from the subject chip’s visible grip icon and use locator.dragTo with steps: 12 so dynamic drop targets render during movement.
 
 ## Commands
 - Run all: cd tests/e2e && npx playwright test
-- One area: cd tests/e2e && npx playwright test dashboard
-- One file: cd tests/e2e && npx playwright test dashboard/smoke.spec.js
+- One area: cd tests/e2e && npx playwright test timetable
+- One file: cd tests/e2e && npx playwright test timetable/drag-drop.spec.js
 - Headed: cd tests/e2e && npm run test:headed
 - Report: cd tests/e2e && npm run report
