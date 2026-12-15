@@ -7,7 +7,17 @@ Built with React, Express, and PostgreSQL, with dedicated backend and browser te
 
 ## 📸 Screenshots
 
-Screenshots and a short demo GIF are coming soon.
+| Dashboard | Timetable |
+| --- | --- |
+| ![Cadence dashboard](docs/screenshots/dashboard.png) | ![Weekly timetable grid](docs/screenshots/timetable-grid.png) |
+
+| Homework board | Subject details |
+| --- | --- |
+| ![Homework board](docs/screenshots/homework-board.png) | ![Subject detail drawer](docs/screenshots/subjects-detail.png) |
+
+| Analytics | Vault |
+| --- | --- |
+| ![Analytics overview](docs/screenshots/analytics.png) | ![Vault TXT preview](docs/screenshots/vault-preview.png) |
 
 ## ✨ Features
 
@@ -108,22 +118,38 @@ Copy `.env.example` as a starting point. Keep your actual credentials and secret
 
 ## 🧪 Tests
 
-The backend suite has **129 tests** and uses Node’s built-in test runner with Supertest.
+The backend suite has **129 tests** and uses Node’s built-in test runner with Supertest. It needs PostgreSQL running with the schema applied. It reads its settings from `backend/.env.test`, which is git-ignored, so create it first. Use the same variable names as `.env.example`. A separate test database is a good idea, so the tests never mix with your everyday data.
 
 ```bash
 cd backend
+cp .env.example .env.test   # then edit the values
 npm test
 ```
 
-The Playwright end-to-end suite has **61 tests**. Start the backend and frontend first, then run:
+The Playwright end-to-end suite has **61 tests**. Start both servers first. In the first terminal, start the backend with the test-only flag that turns off the auth rate limits:
+
+```bash
+cd backend
+E2E_NO_RATE_LIMIT=1 npm run dev
+```
+
+In a second terminal, start the frontend:
+
+```bash
+cd frontend
+npm run dev
+```
+
+In a third terminal, run the tests:
 
 ```bash
 cd tests/e2e
 npm install
+npx playwright install chromium   # first time only
 npm test
 ```
 
-For E2E runs, the setup notes use the test-only `E2E_NO_RATE_LIMIT` environment variable when starting the backend.
+Use `E2E_NO_RATE_LIMIT=1` only for test runs. It switches off the login and signup rate limits.
 
 ## 📂 Project structure
 
@@ -151,7 +177,7 @@ tests/
 
 - I use `dev` for development and `main` for releases.
 - I run the backend and E2E suites before merging.
-- Most commit messages use conventional prefixes such as `feat:`, `fix:`, and `docs:`.
+- Over 90% of my commits use conventional prefixes such as `feat:`, `fix:`, and `docs:`.
 
 ## 🔐 Security notes
 
