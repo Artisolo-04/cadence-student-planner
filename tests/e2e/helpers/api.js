@@ -70,7 +70,27 @@ async function setLastWorkspace(page, id) {
   await page.addInitScript((i) => localStorage.setItem('cadence_last_workspace', String(i)), id);
 }
 
+// Local calendar day (YYYY-MM-DD), offset by N days from today. The app uses local time.
+function isoDay(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+// Creates homework through the API. The API returns the homework object directly.
+async function createHomework(request, token, { title, dueDate = isoDay(3), subjectId = null, notes = '', status, priority } = {}) {
+  const data = { title, dueDate, subjectId, notes };
+  if (status) data.status = status;
+  if (priority) data.priority = priority;
+  const res = await request.post(`${API}/homework`, { headers: authHeaders(token), data });
+  if (res.status() !== 201) throw new Error(`createHomework failed: ${res.status()} ${await res.text()}`);
+  return res.json();
+}
+
 module.exports = {
   API, PASSWORD, uniqueEmail, createUser, createSubject, createWorkspace,
   setMyGroup, listWorkspaces, setLastWorkspace, useSession, getToken,
+  isoDay, createHomework,
 };

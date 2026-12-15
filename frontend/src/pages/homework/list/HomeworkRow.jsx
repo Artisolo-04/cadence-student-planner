@@ -16,6 +16,7 @@ function HomeworkRow({ item, gridClass, isDesktop, onEdit, onDelete, onToggleDon
         style={{
           backgroundImage: `linear-gradient(155deg, color-mix(in srgb, ${accentColor} 16%, transparent) 0%, color-mix(in srgb, var(--color-tint) 5%, transparent) 55%, transparent 100%)`,
         }}
+        data-testid="homework-row"
         className={`group row-elevated relative grid ${gridClass} items-center gap-4 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-fill-1)] px-3.5 py-3 transition-all duration-300 ease-out hover:border-[color-mix(in_srgb,var(--color-primary)_50%,transparent)] hover:shadow-[0_10px_30px_-12px_color-mix(in_srgb,var(--color-primary)_35%,transparent)]`}
       >
 

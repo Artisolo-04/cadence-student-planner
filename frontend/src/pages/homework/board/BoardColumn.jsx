@@ -59,7 +59,7 @@ export default function BoardColumn({ column, items, onEdit, onDelete, onStatusC
   }, [items, shouldReduceMotion]);
 
   return (
-    <div className="flex h-full min-w-[280px] flex-1 flex-col gap-3 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3" style={{ contain: "paint" }}>
+    <div data-testid={`board-column-${column.key}`} className="flex h-full min-w-[280px] flex-1 flex-col gap-3 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3" style={{ contain: "paint" }}>
       <div className="flex shrink-0 items-center justify-between">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
           {column.label}
