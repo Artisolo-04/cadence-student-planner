@@ -115,9 +115,9 @@ export function useVaultData() {
 
       const persist = async () => {
         try {
-          await Promise.all(
-            itemIds.map((id) => api.patch(`/vault/items/${id}`, { folderName: newFolderName }))
-          );
+          await api.patch(`/vault/folders/${encodeURIComponent(oldFolderName)}`, {
+            newName: newFolderName,
+          });
         } catch (err) {
           await fetchVault();
           throw err;

@@ -9,6 +9,7 @@ const {
   updateVaultItem,
   removeVaultItem,
   removeVaultFolder,
+  renameVaultFolder,
   removeVaultSubject,
   uploadDocument,
 } = require("../controllers/vaultController");
@@ -18,6 +19,7 @@ router.get("/files/:filename", requireAuth, getVaultFile);
 router.post("/items", requireAuth, addVaultItem);
 router.patch("/items/:id", requireAuth, updateVaultItem);
 router.delete("/items/:id", requireAuth, removeVaultItem);
+router.patch("/folders/:name", requireAuth, renameVaultFolder);
 router.delete("/folders/:name", requireAuth, removeVaultFolder);
 router.delete("/subjects/:id", requireAuth, removeVaultSubject);
 

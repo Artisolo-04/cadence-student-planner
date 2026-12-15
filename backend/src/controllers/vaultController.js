@@ -8,6 +8,7 @@ const {
   updateResource,
   deleteResource,
   deleteResourcesByFolder,
+  renameResourcesFolder,
 } = require("../models/Vault");
 
 const pool = require("../config/db");
@@ -231,6 +232,37 @@ async function removeVaultItem(req, res) {
   } catch (err) {
     console.error("REMOVE VAULT ITEM ERROR:", err);
     res.status(500).json({ error: "Failed to delete resource" });
+  }
+}
+
+async function renameVaultFolder(req, res) {
+  try {
+    const oldName = (req.params.name || "").trim();
+    if (!oldName || oldName.length > 120 || oldName.includes("\u0000")) {
+      return res.status(400).json({ error: "Invalid folder name" });
+    }
+    const rawNew = req.body?.newName;
+    if (typeof rawNew !== "string" || !rawNew.trim()) {
+      return res.status(400).json({ error: "newName must be a non-empty string" });
+    }
+    const newName = rawNew.trim();
+    if (newName.length > 120) {
+      return res.status(400).json({ error: "newName must be 120 characters or fewer" });
+    }
+    if (newName.includes("\u0000")) {
+      return res.status(400).json({ error: "Invalid folder name" });
+    }
+    if (newName === oldName) {
+      return res.status(400).json({ error: "Choose a different name" });
+    }
+
+    const { conflict, count } = await renameResourcesFolder(req.userId, oldName, newName);
+    if (conflict) return res.status(409).json({ error: "A folder with that name already exists" });
+    if (count === 0) return res.status(404).json({ error: "Folder not found" });
+    res.json({ folderName: newName, renamed: count });
+  } catch (err) {
+    console.error("renameVaultFolder error:", err);
+    res.status(500).json({ error: "Failed to rename folder" });
   }
 }
 
@@ -562,6 +594,7 @@ module.exports = {
   updateVaultItem,
   removeVaultItem,
   removeVaultFolder,
+  renameVaultFolder,
   removeVaultSubject,
   uploadDocument,
 };
