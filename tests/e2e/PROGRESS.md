@@ -7,9 +7,9 @@
 4. dashboard + analytics (smoke): DONE (2 tests: dashboard student card, analytics overview summary tiles)
 5. timetable: DONE (3 tests: wizard validation and creation, grid subject assignment, drag and drop)
 6. vault: DONE (4 tests: custom workspace creation, duplicate name rejection, workspace deletion, text file upload and preview)
-7. full run on dev, fix remaining failures: TODO
+7. full run on dev: DONE (61 tests passed, 1.4m)
 
-Total: 61 tests. Vault tests passed (4 tests, 8.6s). Areas 1–5 passed in previous runs; no full run on dev yet.
+Total: 61 tests. Full Playwright suite passed on test/frontend-full-run, branched from dev.
 
 ## Not covered yet (candidates for later)
 - Avatar upload modal in settings (needs a real image file; AvatarUploadModal.jsx not read yet)
@@ -30,15 +30,15 @@ Total: 61 tests. Vault tests passed (4 tests, 8.6s). Areas 1–5 passed in previ
 - Playwright lives in tests/e2e (own package.json). Config: playwright.config.js, baseURL http://localhost:5173, 1 worker, testMatch **/*.spec.js.
 - Specs: auth/, settings/, subjects/, homework/, dashboard/, timetable/, vault/. Helpers: helpers/api.js, helpers/homework-ui.js.
 - Servers: backend (cd backend && E2E_NO_RATE_LIMIT=1 npm run dev), frontend (cd frontend && npm run dev -- --host).
-- E2E_NO_RATE_LIMIT=1 turns off auth rate limits. Without it signup is limited to 100/hour/IP and login to 10 per 15 min. Restart backend to reset in-memory limits.
+- E2E_NO_RATE_LIMIT=1 turns off auth rate limits. Restart backend to reset in-memory limits.
 - Right after a backend restart the first full run can show timeouts on the first tests (cold start). Rerun before debugging.
 - helpers/api.js exports: API, PASSWORD, uniqueEmail, createUser(request, { withProfile }), createSubject(request, token, {name, teacher, color}), createWorkspace(request, token, name), setMyGroup(request, token, id, group), listWorkspaces(request, token), setLastWorkspace(page, id), useSession(page, token), getToken(page), isoDay(offsetDays), createHomework(request, token, {title, dueDate, subjectId, notes, status, priority}).
 - createUser signs up through the API and never calls /auth/login. useSession seeds localStorage cadence_token with addInitScript.
 - The active workspace is the id in localStorage cadence_last_workspace (else the first timetable). setLastWorkspace makes it deterministic.
 - API profile fields are snake_case (full_name). Timetables expose my_group (null, "g1", "g2"). POST /homework returns the homework object directly.
 - Timetable grid tests seed timetable, day, slot, and subject through the API. Wizard spec covers the UI setup flow.
-- Vault workspaces are represented by a hidden .vault_sentinel link resource; useVaultData strips sentinel items from display. Custom workspace deletion coverage seeds a workspace through the API before reloading the page.
-- Vault upload preview uses an in-memory UTF-8 .txt fixture with Playwright setInputFiles. The hidden file input is scoped to the Add resource dialog; selected filename appears in both form and dropzone.
+- Vault workspaces use a hidden .vault_sentinel link resource; useVaultData strips sentinel items from display.
+- Vault upload preview uses an in-memory UTF-8 .txt fixture with Playwright setInputFiles.
 
 ## Selector gotchas learned
 - Subject cards are <article role="button">: accessible name contains "Edit X"/"Delete X". Use exact: true for icon buttons and page.locator('article').filter({ hasText }) for cards.
