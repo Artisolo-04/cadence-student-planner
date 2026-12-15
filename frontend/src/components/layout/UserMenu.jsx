@@ -65,6 +65,7 @@ export default function UserMenu() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        data-testid="user-menu-button"
         className="flex items-center justify-center h-9 w-9 rounded-md shrink-0 overflow-hidden
           border border-[var(--color-border)] bg-[var(--color-surface)]
           hover:bg-[var(--color-surface-alt)] hover:border-[var(--color-primary)]/60
