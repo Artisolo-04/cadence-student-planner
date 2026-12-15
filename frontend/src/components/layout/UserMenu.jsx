@@ -55,7 +55,7 @@ export default function UserMenu() {
   const avatarSrc = profile?.avatar_url ? `${API_ORIGIN}${profile.avatar_url}` : null;
 
   const items = [
-    { label: "Profile", icon: User, onClick: () => navigate("/profile") },
+    { label: "Profile", icon: User, onClick: () => navigate("/settings") },
     { label: "Settings", icon: Settings, onClick: () => navigate("/settings") },
     { label: "Log out", icon: LogOut, onClick: logout, danger: true },
   ];
