@@ -33,4 +33,44 @@ async function useSession(page, token) {
 
 const getToken = (page) => page.evaluate(() => localStorage.getItem('cadence_token'));
 
-module.exports = { API, PASSWORD, uniqueEmail, createUser, useSession, getToken };
+async function createSubject(request, token, { name = 'Mathematics', teacher = '', color = '#14b8a6' } = {}) {
+  const res = await request.post(`${API}/subjects`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { name, teacher, color },
+  });
+  if (res.status() !== 201 && res.status() !== 200) {
+    throw new Error(`createSubject failed: ${res.status()} ${await res.text()}`);
+  }
+  return (await res.json()).subject;
+}
+
+const authHeaders = (token) => ({ Authorization: `Bearer ${token}` });
+
+async function createWorkspace(request, token, name) {
+  const res = await request.post(`${API}/timetables`, { headers: authHeaders(token), data: { name } });
+  if (res.status() !== 201) throw new Error(`createWorkspace failed: ${res.status()} ${await res.text()}`);
+  return (await res.json()).timetable;
+}
+
+async function setMyGroup(request, token, id, myGroup) {
+  const res = await request.patch(`${API}/timetables/${id}/my-group`, {
+    headers: authHeaders(token),
+    data: { myGroup },
+  });
+  if (!res.ok()) throw new Error(`setMyGroup failed: ${res.status()} ${await res.text()}`);
+}
+
+async function listWorkspaces(request, token) {
+  const res = await request.get(`${API}/timetables`, { headers: authHeaders(token) });
+  return (await res.json()).timetables;
+}
+
+// Makes this workspace the active one when the app loads.
+async function setLastWorkspace(page, id) {
+  await page.addInitScript((i) => localStorage.setItem('cadence_last_workspace', String(i)), id);
+}
+
+module.exports = {
+  API, PASSWORD, uniqueEmail, createUser, createSubject, createWorkspace,
+  setMyGroup, listWorkspaces, setLastWorkspace, useSession, getToken,
+};
