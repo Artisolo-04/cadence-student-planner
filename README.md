@@ -3,7 +3,7 @@
 Cadence is a student planner for building a weekly timetable, tracking homework, and keeping study resources in one place.
 Built with React, Express, and PostgreSQL, with dedicated backend and browser test suites.
 
-**V1 test suites:** 129 backend tests · 61 Playwright end-to-end tests
+**V1 test suites:** 135 backend tests · 64 Playwright end-to-end tests
 
 ## 📸 Screenshots
 
@@ -118,7 +118,7 @@ Copy `.env.example` as a starting point. Keep your actual credentials and secret
 
 ## 🧪 Tests
 
-The backend suite has **129 tests** and uses Node’s built-in test runner with Supertest. It needs PostgreSQL running with the schema applied. It reads its settings from `backend/.env.test`, which is git-ignored, so create it first. Use the same variable names as `.env.example`. A separate test database is a good idea, so the tests never mix with your everyday data.
+The backend suite has **135 tests** and uses Node’s built-in test runner with Supertest. It needs PostgreSQL running with the schema applied. It reads its settings from `backend/.env.test`, which is git-ignored, so create it first. Use the same variable names as `.env.example`. A separate test database is a good idea, so the tests never mix with your everyday data.
 
 ```bash
 cd backend
@@ -126,7 +126,7 @@ cp .env.example .env.test   # then edit the values
 npm test
 ```
 
-The Playwright end-to-end suite has **61 tests**. Start both servers first. In the first terminal, start the backend with the test-only flag that turns off the auth rate limits:
+The Playwright end-to-end suite has **64 tests**. Start both servers first. In the first terminal, start the backend with the test-only flag that turns off the auth rate limits:
 
 ```bash
 cd backend
@@ -190,18 +190,14 @@ tests/
 
 ## ⚠️ Known limitations
 
-- The UserMenu’s Profile link points to `/profile`, which is not an app route. The catch-all route redirects to `/`.
-- Homework reorder calls `/homework/:id/position`, but the backend has no matching route.
-- The E2E progress notes report that renaming an empty custom vault workspace is not persisted.
 - The E2E suite does not yet cover some interactions, including avatar upload, richer analytics and timetable actions, and PDF, DOCX, and XLSX previews. These are test gaps; they do not by themselves prove those features are absent.
 
 ## 🗺️ Roadmap / ideas
 
-Possible next steps based on the current issue notes and E2E test gaps:
+Possible next steps based on the current E2E test gaps:
 
-- Fix the Profile link and homework reorder route mismatch.
-- Fix renaming an empty custom vault workspace.
 - Expand E2E coverage for avatar upload, analytics interactions, timetable editing, and document previews.
+- Add drag-and-drop ordering to the homework board (cards currently move between columns by status only).
 
 ## 👤 Author
 
