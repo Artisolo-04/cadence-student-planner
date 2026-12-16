@@ -14,6 +14,13 @@ need_docker() {
   docker info >/dev/null 2>&1 || { echo "FAIL: Docker is not running or you lack permission"; return 1; }
 }
 
+# On WSL (NAT mode) Windows cannot reach ports bound to 127.0.0.1 in WSL.
+wsl_fix() {
+  [ "$(wslinfo --networking-mode 2>/dev/null)" = nat ] || return 0
+  [ "$(docker info --format '{{.OperatingSystem}}')" != "Docker Desktop" ] || return 0
+  printf 'BIND_ADDR=0.0.0.0\n' >> .env && echo "PASS: WSL detected, set BIND_ADDR=0.0.0.0"
+}
+
 init() {
   if [ -f .env ]; then echo "PASS: .env already exists, left unchanged"; return 0; fi
   if docker volume inspect "${PROJECT}_pgdata" >/dev/null 2>&1; then
@@ -25,7 +32,8 @@ init() {
   db=$(secret); jwt=$(secret)
   [ ${#db} = 64 ] && [ ${#jwt} = 64 ] || { echo "FAIL: could not generate secrets"; return 1; }
   (umask 077; printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\n' "$db" "$jwt" > .env) \
-    && echo "PASS: .env created with random secrets"
+    && echo "PASS: .env created with random secrets" || return 1
+  wsl_fix
 }
 
 run() {
