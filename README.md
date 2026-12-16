@@ -100,6 +100,8 @@ npm run dev
 
 Open `http://localhost:5173`.
 
+> **Using WSL?** If your Windows browser says "This site can't be reached", start the frontend with `npm run dev -- --host` instead.
+
 ### Environment variable names
 
 Copy `.env.example` as a starting point. Keep your actual credentials and secrets in your local `.env` file.
@@ -150,6 +152,8 @@ npm test
 ```
 
 Use `E2E_NO_RATE_LIMIT=1` only for test runs. It switches off the login and signup rate limits.
+
+Before V1, I also walked through the app by hand as a brand-new user (sign-up, subjects, timetable, homework, dashboard, vault uploads and previews for TXT, PDF, DOCX, and XLSX, avatar upload, themes, log out and back in) and followed this Quick start from a fresh clone.
 
 ## 📂 Project structure
 
