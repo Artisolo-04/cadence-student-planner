@@ -57,7 +57,68 @@ PostgreSQL       Local uploads
 
 The frontend talks to the API. The API stores application data in PostgreSQL and uploaded files on disk.
 
-## ⚡ Quick start
+## 🐳 Run with Docker
+
+You only need **Git** and **Docker with Compose**. No Node.js or PostgreSQL.
+
+```bash
+git clone https://github.com/Artisolo-04/cadence-student-planner.git
+cd cadence-student-planner
+./cadence run
+```
+
+Then open http://localhost:5173. The first run downloads and builds, so it takes a few minutes.
+
+| Command | What it does |
+| --- | --- |
+| `./cadence init` | Create `.env` with random secrets |
+| `./cadence run` | Build and start the app |
+| `./cadence stop` | Stop it (data is kept) |
+| `./cadence status` | Show the containers |
+| `./cadence logs` | Follow the logs |
+| `./cadence doctor` | Check your setup |
+| `./cadence reset` | Delete **all** data |
+
+### 🪟 Windows PowerShell
+
+The `./cadence` script needs Bash. In PowerShell, copy the env file:
+
+```powershell
+copy .env.example .env
+```
+
+Run this twice, and paste one result into `DB_PASSWORD` and the other into `JWT_SECRET` in `.env`:
+
+```powershell
+docker run --rm node:24-bookworm-slim node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Then start the app:
+
+```powershell
+docker compose up --build
+```
+
+### 📝 Good to know
+
+- **macOS / Linux:** use `./cadence`, or create `.env` as above and run `docker compose up`.
+- **WSL:** in NAT mode, `./cadence init` sets `BIND_ADDR=0.0.0.0` so Windows can reach the app. The app then listens on all WSL network interfaces.
+- **Ubuntu packages:** if the build complains about buildx, install `docker-buildx`.
+- Ports **4000** and **5173** must be free.
+- Keep your `.env`: the database password is set on first run.
+
+### ✅ What was tested
+
+On **Ubuntu 22.04 in WSL2**, Docker Engine 29.1.3, Compose 5.2.0:
+
+- fresh clone, build, signup and login
+- 64 Playwright E2E tests against the Docker app
+- 135 backend tests on PostgreSQL 17
+- opening the app from a Windows browser
+
+**Not tested yet:** macOS, Windows PowerShell, Docker Desktop, native Linux.
+
+## ⚡ Manual setup
 
 ### Prerequisites
 
