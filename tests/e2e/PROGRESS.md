@@ -2,14 +2,14 @@
 
 ## Areas
 1. setup + auth: DONE (12 tests: signup, login, logout, route guards, profile setup)
-2. settings + subjects: DONE (22 tests: profile form, group per workspace, theme, sidebar workspace switcher, subjects CRUD, detail drawer basics)
+2. settings + subjects: DONE (23 tests: profile form, group per workspace, theme, sidebar workspace switcher, subjects CRUD, detail drawer basics)
 3. homework: DONE (18 tests: CRUD, status, filters, board)
 4. dashboard + analytics (smoke): DONE (2 tests: dashboard student card, analytics overview summary tiles)
 5. timetable: DONE (3 tests: wizard validation and creation, grid subject assignment, drag and drop)
-6. vault: DONE (4 tests: custom workspace creation, duplicate name rejection, workspace deletion, text file upload and preview)
-7. full run on dev: DONE (61 tests passed, 1.4m)
+6. vault: DONE (6 tests: custom workspace creation, duplicate name rejection, workspace deletion, empty and non-empty workspace rename, text file upload and preview)
+7. full run on dev: DONE (64 tests passed)
 
-Total: 61 tests. Full Playwright suite passed on test/frontend-full-run, branched from dev.
+Total: 64 tests. Full Playwright suite passed on test/e2e-fixes, branched from dev.
 
 ## Not covered yet (candidates for later)
 - Avatar upload modal in settings (needs a real image file; AvatarUploadModal.jsx not read yet)
@@ -19,12 +19,12 @@ Total: 61 tests. Full Playwright suite passed on test/frontend-full-run, branche
 - Dashboard and analytics richer interactions beyond smoke coverage
 - Timetable: edit setup, delete, group/view options, clearing or changing entries, drag moves/resizing, undo/redo
 - Vault: University Tracks workspace flows, resource links, filters, list layout, file deletion, PDF/DOCX/XLSX previews
-- Vault empty custom workspace rename; tracked below as an app bug
 
 ## Known app issues
-- UserMenu "Profile" item navigates to /profile, but App.jsx has no such route (the catch-all redirects to /). Not tested.
-- HomeworkPage.handleReorder calls PATCH /homework/:id/position, which does not exist in backend routes. It is dead code today; nothing breaks unless drag reorder is added.
-- Renaming an empty custom vault workspace is not persisted. The UI strips the hidden .vault_sentinel item before rename, so the rename has no resource IDs to update. Deleting the renamed workspace then returns "Folder not found or already empty."
+None open for V1. Fixed before release:
+- UserMenu Profile now opens /settings (covered by settings/user-menu.spec.js).
+- Removed the unused homework reorder handler that called a missing /position endpoint. The board moves cards by status only.
+- Renaming an empty custom vault workspace is now persisted through PATCH /api/vault/folders/:name (covered by backend and E2E tests).
 
 ## Setup notes
 - Playwright lives in tests/e2e (own package.json). Config: playwright.config.js, baseURL http://localhost:5173, 1 worker, testMatch **/*.spec.js.
