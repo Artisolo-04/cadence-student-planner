@@ -188,10 +188,6 @@ tests/
 - Uploaded avatars and vault files are stored on the server’s local disk.
 - Keep `.env` credentials and secrets local. The repository provides `.env.example` for variable names.
 
-## ⚠️ Known limitations
-
-- The E2E suite does not yet cover some interactions, including avatar upload, richer analytics and timetable actions, and PDF, DOCX, and XLSX previews. These are test gaps; they do not by themselves prove those features are absent.
-
 ## 🗺️ Roadmap / ideas
 
 Possible next steps based on the current E2E test gaps:
