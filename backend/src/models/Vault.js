@@ -118,6 +118,35 @@ async function deleteResourcesByFolder(userId, folderName) {
   return result.rows;
 }
 
+async function renameResourcesFolder(userId, oldName, newName) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const taken = await client.query(
+      "SELECT 1 FROM subject_resources WHERE user_id = $1 AND folder_name = $2 LIMIT 1",
+      [userId, newName]
+    );
+    if (taken.rowCount > 0) {
+      await client.query("ROLLBACK");
+      return { conflict: true, count: 0 };
+    }
+    const result = await client.query(
+      `UPDATE subject_resources
+       SET folder_name = $3, updated_at = NOW()
+       WHERE user_id = $1 AND folder_name = $2
+       RETURNING id`,
+      [userId, oldName, newName]
+    );
+    await client.query("COMMIT");
+    return { conflict: false, count: result.rowCount };
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   createResource,
   findResourcesByUserId,
@@ -125,4 +154,5 @@ module.exports = {
   updateResource,
   deleteResource,
   deleteResourcesByFolder,
+  renameResourcesFolder,
 };
