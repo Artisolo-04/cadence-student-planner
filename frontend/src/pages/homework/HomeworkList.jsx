@@ -14,7 +14,6 @@ export default function HomeworkList({
   onDelete,
   onToggleDone,
   onStatusChange,
-  onReorder,
 }) {
   const [view, setView] = useState("list");
   const [selectedItem, setSelectedItem] = useState(null);
@@ -68,7 +67,6 @@ export default function HomeworkList({
               onEdit={onEdit}
               onDelete={askDelete}
               onStatusChange={onStatusChange}
-              onReorder={onReorder}
             />
           </div>
         )}

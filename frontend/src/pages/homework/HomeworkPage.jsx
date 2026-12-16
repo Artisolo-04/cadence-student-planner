@@ -131,19 +131,6 @@ export default function HomeworkPage() {
     }, { id: `hw-status-${id}` });
   }
 
-  async function handleReorder(id, status, position) {
-    setHomework((current) =>
-      current.map((h) => (h.id === id ? { ...h, status, position } : h))
-    );
-    try {
-      await api.patch(`/homework/${id}/position`, { status, position });
-    } catch (err) {
-      console.error("Reorder failed, reloading:", err);
-      notify.fromError(err, "Couldn't move the task");
-      await loadAll();
-    }
-  }
-
   async function handleToggleDone(item) {
     const nextStatus = item.status === "done" ? "todo" : "done";
     await handleStatusChange(item.id, nextStatus);
@@ -187,7 +174,6 @@ export default function HomeworkPage() {
           onDelete={handleDelete}
           onToggleDone={stable.onToggleDone}
           onStatusChange={stable.onStatusChange}
-          onReorder={handleReorder}
         />
       ) : (
         <EmptyState
