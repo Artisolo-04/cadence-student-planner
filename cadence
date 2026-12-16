@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Cadence CLI: run the app with Docker.
+cd "$(dirname "$0")" || { echo "FAIL: cannot open project folder"; false; }
+
+PROJECT=${COMPOSE_PROJECT_NAME:-$(basename "$PWD" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_-')}
+
+secret() { od -An -N32 -tx1 /dev/urandom | tr -d ' \n'; }
+busy() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+# stop and reset must work even without a .env file
+dc_down() { DB_PASSWORD=x JWT_SECRET=x docker compose down "$@"; }
+
+need_docker() {
+  docker compose version >/dev/null 2>&1 || { echo "FAIL: Docker with Compose is not installed"; return 1; }
+  docker info >/dev/null 2>&1 || { echo "FAIL: Docker is not running or you lack permission"; return 1; }
+}
+
+# On WSL (NAT mode) Windows cannot reach ports bound to 127.0.0.1 in WSL.
+wsl_fix() {
+  [ "$(wslinfo --networking-mode 2>/dev/null)" = nat ] || return 0
+  [ "$(docker info --format '{{.OperatingSystem}}')" != "Docker Desktop" ] || return 0
+  printf 'BIND_ADDR=0.0.0.0\n' >> .env && echo "PASS: WSL detected, set BIND_ADDR=0.0.0.0"
+}
+
+init() {
+  if [ -f .env ]; then echo "PASS: .env already exists, left unchanged"; return 0; fi
+  if docker volume inspect "${PROJECT}_pgdata" >/dev/null 2>&1; then
+    echo "FAIL: an old database exists but .env is missing."
+    echo "      Restore your .env, or run ./cadence reset (deletes all data)."
+    return 1
+  fi
+  local db jwt
+  db=$(secret); jwt=$(secret)
+  [ ${#db} = 64 ] && [ ${#jwt} = 64 ] || { echo "FAIL: could not generate secrets"; return 1; }
+  (umask 077; printf 'DB_PASSWORD=%s\nJWT_SECRET=%s\n' "$db" "$jwt" > .env) \
+    && echo "PASS: .env created with random secrets" || return 1
+  wsl_fix
+}
+
+run() {
+  need_docker && init || return 1
+  docker compose up -d --build --wait || { echo "FAIL: start failed, try ./cadence logs"; return 1; }
+  echo "PASS: Cadence is running at http://localhost:5173"
+}
+
+doctor() {
+  need_docker || return 1
+  echo "PASS: Docker and Compose work"
+  local bad=0 key port
+  for key in DB_PASSWORD JWT_SECRET; do
+    if grep -qE "^$key=.+" .env 2>/dev/null; then echo "PASS: $key is set"
+    else echo "FAIL: $key is missing (run ./cadence init)"; bad=1; fi
+  done
+  for port in 4000 5173; do
+    if [ -n "$(docker compose ps -q 2>/dev/null)" ]; then
+      if busy $port; then echo "PASS: port $port answers"
+      else echo "FAIL: port $port does not answer (see ./cadence logs)"; bad=1; fi
+    elif busy $port; then echo "FAIL: port $port is used by another program"; bad=1
+    else echo "PASS: port $port is free"; fi
+  done
+  return $bad
+}
+
+reset() {
+  need_docker || return 1
+  local answer
+  echo "This deletes ALL Cadence accounts, data and uploaded files."
+  read -r -p "Type yes to continue: " answer
+  [ "$answer" = yes ] || { echo "Cancelled"; return 1; }
+  dc_down -v && echo "PASS: data deleted"
+}
+
+usage() {
+cat << 'HELP'
+Usage: ./cadence <command>
+  init     create .env with random secrets
+  run      build and start the app
+  stop     stop the app (your data is kept)
+  status   show the containers
+  logs     follow the logs (Ctrl+C to leave)
+  doctor   check your setup
+  reset    stop and DELETE all data
+HELP
+}
+
+case "${1:-help}" in
+  init)   need_docker && init ;;
+  run)    run ;;
+  stop)   need_docker && dc_down && echo "PASS: stopped, data kept" ;;
+  status) need_docker && docker compose ps ;;
+  logs)   need_docker && docker compose logs -f --tail 100 ;;
+  doctor) doctor ;;
+  reset)  reset ;;
+  help|-h|--help) usage ;;
+  *)      echo "Unknown command: $1"; usage; false ;;
+esac
